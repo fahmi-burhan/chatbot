@@ -151,3 +151,20 @@ describe('melanjutkan sesi (D-009)', () => {
     expect(body.data.messages.length).toBe(9);
   });
 });
+
+describe('galat AI', () => {
+  it('jawaban kosong tidak dihitung sebagai di luar dokumen', async () => {
+    const { app, db } = setup(() => '');
+    await addDoc(db);
+    const { id, done } = await profiledSession(app, 'Apa isi pasal 1?');
+    expect(done.events.some((e) => e.event === 'error')).toBe(true);
+    expect(db.prepare('SELECT strikes FROM chat_sessions WHERE id = ?').pluck().get(id)).toBe(0);
+  });
+
+  it('nama pengunjung tidak dikirim ke penyedia AI', async () => {
+    const { app, db, ai } = setup(() => 'Ok.');
+    await addDoc(db);
+    await profiledSession(app, 'Apa isi pasal 1?');
+    expect(JSON.stringify(ai.calls[0].messages)).not.toContain('Rina');
+  });
+});

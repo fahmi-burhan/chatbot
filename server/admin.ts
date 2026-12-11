@@ -214,6 +214,15 @@ export function adminRoutes(deps: { db: DB; ai: AiClient; config: Config; pinGua
     return c.json({ success: true, message: 'Pengaturan disimpan.', data: parsed.data });
   });
 
+  app.get('/credit', async (c) => {
+    try {
+      return c.json({ success: true, message: 'OK', data: await ai.credit() });
+    } catch (e) {
+      console.error('[kredit]', e instanceof Error ? e.message : e);
+      return fail(c, 502, 'CREDIT_UNAVAILABLE', 'Saldo tidak bisa diambil dari copilotku.');
+    }
+  });
+
   let modelCache: { at: number; ids: string[] } | null = null;
   app.get('/models', async (c) => {
     if (!modelCache || Date.now() - modelCache.at > 10 * 60_000) {

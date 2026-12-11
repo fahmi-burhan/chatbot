@@ -20,6 +20,9 @@ export function fakeAi(reply: (question: string, opts: CompleteOptions) => strin
     async listModels() {
       return ['GPT-6.2 Astra', 'Haiku-5.5'];
     },
+    async credit() {
+      return { remainingUsd: 45.4, usedUsd: 29.6, capUsd: 75, rupiahPerUsd: 1000 };
+    },
   };
   return ai;
 }

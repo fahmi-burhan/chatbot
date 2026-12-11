@@ -18,9 +18,18 @@ export interface AiResult {
   tokensOut: number;
 }
 
+export interface Credit {
+  remainingUsd: number;
+  usedUsd: number;
+  capUsd: number;
+  rupiahPerUsd: number;
+}
+
 export interface AiClient {
   complete(opts: CompleteOptions): Promise<AiResult>;
   listModels(): Promise<string[]>;
+  /** Sisa saldo copilotku (GET /v1/kredit). */
+  credit(): Promise<Credit>;
 }
 
 export class AiError extends Error {
@@ -116,6 +125,19 @@ export function createAiClient(baseUrl: string, apiKey: string, fetchImpl: typeo
       if (!res.ok) throw new AiError(`Daftar model gagal (${res.status})`, res.status);
       const json = (await res.json()) as { data?: { id: string }[] };
       return (json.data ?? []).map((m) => m.id).filter((id) => typeof id === 'string');
+    },
+
+    async credit() {
+      const res = await fetchImpl(`${baseUrl}/kredit`, { headers, signal: AbortSignal.timeout(15_000) });
+      if (!res.ok) throw new AiError(`Cek saldo gagal (${res.status})`, res.status);
+      const j = (await res.json()) as { kredit?: { sisa_usd?: number; pakai_usd?: number; cap_usd?: number }; rupiah_per_usd?: number };
+      // Hanya angka saldo yang diambil; data akun lain (nama, email) diabaikan.
+      return {
+        remainingUsd: Number(j.kredit?.sisa_usd ?? 0),
+        usedUsd: Number(j.kredit?.pakai_usd ?? 0),
+        capUsd: Number(j.kredit?.cap_usd ?? 0),
+        rupiahPerUsd: Number(j.rupiah_per_usd ?? 0),
+      };
     },
   };
 }
