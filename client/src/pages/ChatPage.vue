@@ -5,6 +5,7 @@ import MessageList, { type Msg } from '../components/MessageList.vue';
 import { api, ApiError, postStream } from '../api';
 import { renderMarkdown } from '../markdown';
 import { theme, toggleTheme } from '../theme';
+import { useVisualViewport } from '../viewport';
 
 type Status = 'profiling' | 'active' | 'locked';
 const STORE = 'chat_session';
@@ -45,6 +46,12 @@ function scrollEnd() {
     if (body.value) body.value.scrollTop = body.value.scrollHeight;
   });
 }
+
+// Saat keyboard muncul/hilang, pertahankan pesan terakhir tetap terlihat.
+useVisualViewport(() => {
+  const el = body.value;
+  if (el && el.scrollHeight - el.scrollTop - el.clientHeight < 160) scrollEnd();
+});
 
 function grow(el?: HTMLTextAreaElement) {
   if (!el) return;

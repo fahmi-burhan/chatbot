@@ -10,6 +10,8 @@ Posisi proyek untuk sesi berikutnya (dimuat otomatis lewat `CLAUDE.md`). Perbaru
 - Client (`client/`): halaman chat pengunjung (tema terang/gelap, lanjut sesi dari localStorage, "Mulai baru"), admin: Dashboard (ubin + grafik + saldo), Dokumen, Pengunjung (+ transkrip, CSV), Tak terjawab, Pengaturan.
 - Uji otomatis: 26 test Vitest (AI tiruan) dan type-check lulus.
 - Diuji di browser bawaan (lokal, AI sungguhan GPT-6.2 Astra, dokumen akad rekaan): profiling → jawaban pertanyaan awal, basa-basi tidak dihitung, "tidak tahu", hitungan kembali nol setelah pertanyaan relevan, terkunci pada pertanyaan ketiga dan tetap terkunci setelah muat ulang; masuk admin (PIN salah/benar), unggah dokumen, transkrip (Esc mengembalikan fokus), Pengaturan (galat wajib isi dan galat server, fokus ke isian galat, galat hilang saat diketik, tema terang dan gelap, Tab ke tombol); lebar HP 375 px untuk chat dan admin.
+- HP: tinggi chat mengikuti `visualViewport` (`client/src/viewport.ts`) agar kepala chat tetap terlihat saat keyboard terbuka; isian 16px di layar sempit (cegah zoom iOS). Menu admin di HP berupa sidebar laci dari kiri (tombol menu, Esc/klik luar menutup). Diuji dengan memendekkan layar di browser bawaan; keyboard HP sungguhan belum diuji.
+- Dokumen akad pemilik ada sebagai Markdown di `docs/` dan diabaikan lewat `.git/info/exclude` (lokal, tidak di-commit); DOCX aslinya sudah dihapus.
 - Diuji di produksi: HTTPS, `/api/health`, header keamanan, alur profiling lewat SSE (tanpa dokumen, tanpa panggilan AI).
 
 ## Menunggu pemilik
