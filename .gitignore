@@ -36,3 +36,7 @@ Thumbs.db
 # Kerja sementara
 .scratch/
 .playwright-mcp/
+
+# Riset lokal
+research_notes/
+reports/

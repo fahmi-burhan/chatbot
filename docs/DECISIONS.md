@@ -19,7 +19,7 @@ Semua entri D-001 sampai D-020 berasal dari sesi discovery pertama (2026-12-11).
 | D-009 | Bila pengunjung me-refresh atau kembali, sesi terakhir dilanjutkan (riwayat dan profil tetap, disimpan di browser); ada tombol "Mulai baru" | DISEPAKATI | Jawaban pemilik | Selalu baru; ingat profil saja | Sesi yang terkunci tetap terkunci saat dibuka ulang | 2026-12-11 |
 | D-010 | Bahasa chatbot hanya Bahasa Indonesia | DISEPAKATI | Jawaban pemilik | Ikuti bahasa pengunjung | Instruksi sistem mewajibkan jawaban berbahasa Indonesia | 2026-12-11 |
 | D-011 | Tidak ada pemberitahuan privasi untuk data profil | DISEPAKATI (untuk demo) | Hanya demo | Satu baris pemberitahuan; centang persetujuan | Perlu ditinjau ulang sebelum dipakai publik (UU PDP) | 2026-12-11 |
-| D-012 | Halaman admin memakai satu akun dari `.env` | DISEPAKATI | Cukup untuk demo | Beberapa akun admin | Multi-admin DITUNDA | 2026-12-11 |
+| D-012 | Halaman admin memakai satu akun dari `.env` | DIGANTIKAN oleh D-025 | Cukup untuk demo | Beberapa akun admin | Multi-admin DITUNDA | 2026-12-11 |
 | D-013 | Fitur admin: (1) kelola RAG, (2) dashboard traffic, (3) daftar pengunjung + transkrip + ekspor CSV, (4) pertanyaan tak terjawab, (5) pengaturan bot: pesan sapaan, teks profiling, pesan penutup, model AI, instruksi tambahan | DISEPAKATI | Jawaban pemilik | - | Isi dashboard traffic sesuai opsi yang dipilih: sesi/pengunjung per hari, sesi selesai profiling, sesi terkunci, pemakaian token | 2026-12-11 |
 | D-014 | Kelola RAG: unggah DOCX/TXT/MD; beberapa dokumen sekaligus, semua digabung ke prompt; hapus per dokumen; pratinjau isi teks (hanya baca) | DISEPAKATI | Jawaban pemilik | Satu dokumen | Edit teks langsung, aktif/nonaktif per dokumen, dan kotak uji tanya DITUNDA (tidak dipilih) | 2026-12-11 |
 | D-015 | Pembatas penyalahgunaan sederhana: batas pesan per menit per IP, panjang pesan maksimal, batas pesan per sesi; angkanya diatur di admin | DISEPAKATI | Mencegah token bocor | Tanpa pembatas | Angka bawaan BELUM DIPUTUSKAN | 2026-12-11 |
@@ -36,12 +36,25 @@ Semua entri D-001 sampai D-020 berasal dari sesi discovery pertama (2026-12-11).
 | D-021 | Model AI bisa dipilih di pengaturan admin | DISEPAKATI | Jawaban pemilik | Tetap Haiku; tetap Sonnet | Model bawaan dan ID model persisnya BELUM DIPUTUSKAN (situs hanya memberi nama tampilan) | 2026-12-11 |
 | D-022 | Deploy ke VPS milik pemilik | DISEPAKATI | Jawaban pemilik | Lokal saja; PaaS | Cara (PM2/Caddy/Docker) dan subdomain BELUM DIPUTUSKAN; detail host di `CLAUDE.local.md` | 2026-12-11 |
 
-## Usulan yang menunggu persetujuan
+## Putaran kedua (2026-12-11)
 
-| ID | Usulan | Status | Alasan |
-|---|---|---|---|
-| U-01 | AI diberi instruksi menjawab hanya dari dokumen dan menandai jawaban di luar dokumen dengan penanda tetap (mis. `[[DILUAR]]`). Server mengganti jawaban itu dengan teks "tidak tahu" yang tetap dan menambah hitungan | USULAN | Penentuan "di luar RAG" konsisten dan bisa dihitung server |
-| U-02 | Pertanyaan ketiga berturut-turut di luar RAG langsung dijawab pesan penutup (bukan "tidak tahu" lalu kunci) | USULAN | Pengunjung tahu sebabnya sesi berakhir |
-| U-03 | Pada pertanyaan perusahaan ada tombol cepat "Tidak ada" | USULAN | Perusahaan bersifat "jika ada" |
-| U-04 | Sapaan/basa-basi (mis. "halo", "terima kasih") dijawab singkat dan tidak dihitung sebagai di luar RAG | USULAN | Agar sesi tidak terkunci karena sopan santun; perlu persetujuan pemilik |
-| U-05 | Gaya tampilan dari referensi ui-ux-pro-max (lihat mockup) | USULAN | D-016 |
+| ID | Keputusan | Status | Alasan / konteks | Alternatif | Konsekuensi | Tanggal |
+|---|---|---|---|---|---|---|
+| D-023 | Profiling tetap berbentuk percakapan, bukan form singkat | DISEPAKATI | Pemilik bertanya apakah form lebih hemat; keduanya nol token karena profiling tanpa AI (D-005), jadi bentuk chat dipertahankan | Form singkat | - | 2026-12-11 |
+| D-024 | AI menandai jawaban di luar dokumen dengan penanda tetap `[[DILUAR]]`; server menggantinya dengan teks "tidak tahu" tetap dan menambah hitungan (dulu U-01) | DISEPAKATI | Disetujui pemilik | - | Penentuan di luar dokumen tetap oleh AI, bisa keliru | 2026-12-11 |
+| D-025 | Masuk admin cukup dengan PIN 6 angka dari `.env` (`ADMIN_PIN`). Lima PIN salah dari satu IP → masuk ditolak 15 menit. Sesi admin 7 hari (cookie httpOnly, token acak yang disimpan sebagai hash) | DISEPAKATI | Permintaan pemilik; pengaman dipilih pemilik | Username + kata sandi (D-012); tanpa batas percobaan | Menggantikan D-012 | 2026-12-11 |
+| D-026 | Pertanyaan ketiga berturut-turut di luar dokumen langsung dijawab pesan penutup (dulu U-02) | DISEPAKATI | Disetujui pemilik | "Tidak tahu" lalu kunci | - | 2026-12-11 |
+| D-027 | Tombol cepat "Tidak ada" pada pertanyaan perusahaan (dulu U-03) | DISEPAKATI | Disetujui pemilik | Ketik manual | - | 2026-12-11 |
+| D-028 | Sapaan/basa-basi dijawab singkat dan tidak dihitung sebagai di luar dokumen (dulu U-04) | DISEPAKATI | Disetujui pemilik | Dihitung | Instruksi sistem membedakan basa-basi dari pertanyaan | 2026-12-11 |
+| D-029 | Tampilan: palet B navy + emas (emas di logo, avatar bot, penanda menu aktif, kartu angka), tema terang dan gelap, font Inter, nama bot "Asisten" (dulu U-05) | DISEPAKATI | Pilihan pemilik | Palet A ungu | Nama bot tetap di kode, tidak diatur di admin | 2026-12-11 |
+| D-030 | Angka bawaan pembatas: 10 pesan per menit per IP, pesan maksimal 1.000 karakter, 50 pesan pengunjung per sesi (bisa diubah di admin) | DISEPAKATI | Rekomendasi agent, diterima pemilik (Q4) | - | Pesan yang melewati batas ditolak dengan penjelasan, tanpa panggilan AI | 2026-12-11 |
+| D-031 | Validasi profiling: nama dan domisili 2–60 karakter, perusahaan 2–100 karakter atau "Tidak ada"; ketiganya harus memuat huruf. Isian tidak valid → bot meminta ulang dengan teks tetap | DISEPAKATI | Rekomendasi agent, diterima pemilik (Q5) | Tanpa validasi | Nol token | 2026-12-11 |
+| D-032 | Sesi pengunjung beserta transkripnya dihapus otomatis 180 hari setelah aktivitas terakhir | DISEPAKATI | Rekomendasi agent, diterima pemilik (Q6) | Simpan selamanya | Statistik lama ikut hilang | 2026-12-11 |
+| D-033 | Unggah dokumen maksimal 2 MB per berkas; yang disimpan hanya teks hasil ekstraksi (berkas asli tidak disimpan) | DISEPAKATI | Rekomendasi agent ("sisanya oke", Q7) | - | Pratinjau menampilkan teks hasil ekstraksi | 2026-12-11 |
+| D-034 | Riwayat yang ikut dikirim ke AI: 6 pasang tanya-jawab terakhir | DISEPAKATI | Rekomendasi agent ("sisanya oke") | Seluruh riwayat | Membatasi token per pertanyaan | 2026-12-11 |
+| D-035 | Deploy: `chat.namla.id`, port 3500, pm2 + Caddy + `deploy-app` seperti aplikasi lain di VPS; database `/srv/database/chatbot/chatbot.db` (ikut backup harian); `.env` lokal disalin ke VPS tanpa dibaca agent | DISEPAKATI | Permintaan pemilik; port dipilih agent | - | Detail host di `CLAUDE.local.md` | 2026-12-11 |
+| D-036 | Gaya ditulis sebagai CSS biasa dengan token warna dari mockup (tanpa Tailwind/daisyUI) | ARAH SEMENTARA | Pilihan teknis agent: mockup sudah lengkap, dan menghindari gaya fokus bawaan daisyUI | Tailwind + daisyUI | - | 2026-12-11 |
+
+## Usulan
+
+Semua usulan U-01 sampai U-05 sudah disetujui (D-024, D-026–D-029).
