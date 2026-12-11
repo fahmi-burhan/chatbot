@@ -2,7 +2,7 @@
 
 Chatbot web berbasis RAG: menjawab hanya dari dokumen yang diunggah admin, memprofil pengunjung (nama, perusahaan, domisili) sebelum menjawab, dan mengunci sesi setelah tiga pertanyaan di luar dokumen berturut-turut. Ada halaman admin untuk dokumen, traffic, transkrip, dan pengaturan. Tujuan: demo cepat yang bisa dikembangkan serius (D-001).
 
-**Tahap saat ini: discovery selesai putaran pertama, PRD dan mockup awal dibuat.** Belum ada kode aplikasi. Implementasi dimulai setelah pemilik menyetujui PRD, usulan U-01–U-05, dan mockup.
+**Tahap saat ini: versi demo dibangun dan di-deploy ke `chat.namla.id`** (lihat `docs/HANDOFF.md`).
 
 ## Bahasa
 
@@ -47,7 +47,11 @@ Jangan menaikkan status menjadi DISEPAKATI sebelum pemilik menyetujuinya. Setela
 ## Stack
 
 DISEPAKATI (D-020): TypeScript, Hono, Vue 3 + Vite, SQLite `better-sqlite3`, satu server.
-ARAH SEMENTARA: Node 24 (`.nvmrc`), Tailwind CSS + daisyUI, zod, Vitest, SQL terparameter dengan migrasi `.sql`. Struktur folder mengikuti pola asify: `server/`, `client/`, `shared/`, `migrations/`, `tests/`, `data/` (git-ignored), `docs/`.
+ARAH SEMENTARA: Node 24 (`.nvmrc`, TypeScript dijalankan langsung lewat type stripping: impor memakai `.ts`, hanya sintaks yang bisa dihapus), CSS biasa dengan token warna (D-036), zod, Vitest, SQL terparameter dengan migrasi `.sql`.
+
+Struktur: `server/` (Hono; `app.ts` rute, `chat.ts` aturan chat, `admin.ts` API admin, `ai.ts` klien copilotku), `client/` (Vue; `pages/`, `components/`, `styles.css`), `migrations/`, `tests/`, `data/` (git-ignored), `docs/`.
+
+Perintah: `npm run dev` (port 3500), `npm test`, `npm run typecheck`, `npm run build`, `npm start`. Untuk uji di browser tanpa PIN asli: konfigurasi `chatbot-test` di `.claude/launch.json` memuat `.env.test.local` (git-ignored, PIN uji dan `data/test.db`).
 
 ## Tampilan form
 

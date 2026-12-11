@@ -55,6 +55,13 @@ Semua entri D-001 sampai D-020 berasal dari sesi discovery pertama (2026-12-11).
 | D-035 | Deploy: `chat.namla.id`, port 3500, pm2 + Caddy + `deploy-app` seperti aplikasi lain di VPS; database `/srv/database/chatbot/chatbot.db` (ikut backup harian); `.env` lokal disalin ke VPS tanpa dibaca agent | DISEPAKATI | Permintaan pemilik; port dipilih agent | - | Detail host di `CLAUDE.local.md` | 2026-12-11 |
 | D-036 | Gaya ditulis sebagai CSS biasa dengan token warna dari mockup (tanpa Tailwind/daisyUI) | ARAH SEMENTARA | Pilihan teknis agent: mockup sudah lengkap, dan menghindari gaya fokus bawaan daisyUI | Tailwind + daisyUI | - | 2026-12-11 |
 
+## Putaran ketiga (2026-12-11)
+
+| ID | Keputusan | Status | Alasan / konteks | Alternatif | Konsekuensi | Tanggal |
+|---|---|---|---|---|---|---|
+| D-037 | Model bawaan `GPT-6.2 Astra` (ID persis dari `GET /v1/models`) | DISEPAKATI | Permintaan pemilik | Haiku-5.5, Sonnet-5.5 | Model penalaran: dikirim `reasoning_effort: "low"`, `max_tokens` 2.000. Tetap bisa diganti di Pengaturan (D-021) | 2026-12-11 |
+| D-038 | Dashboard admin menampilkan sisa saldo copilotku (angka saja, tanpa nama/email akun) | ARAH SEMENTARA | Pemilik meminta cek saldo; agent menambahkannya ke dashboard agar tidak perlu dicek manual | Cek manual di situs copilotku | Satu panggilan `GET /v1/kredit` tiap dashboard dibuka | 2026-12-11 |
+
 ## Usulan
 
 Semua usulan U-01 sampai U-05 sudah disetujui (D-024, D-026–D-029).

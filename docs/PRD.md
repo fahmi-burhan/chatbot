@@ -1,6 +1,6 @@
 # PRD — chatbot
 
-Versi 0.1 · 2026-12-11 · status dokumen: draf discovery pertama.
+Versi 0.2 · 2026-12-11 · status dokumen: disetujui pemilik, sudah dibangun (lihat `docs/HANDOFF.md`).
 
 Setiap pernyataan diberi status (lihat `CLAUDE.md`). Rujukan `D-xxx` dan `U-xx` ada di `docs/DECISIONS.md`. Yang tidak berstatus DISEPAKATI tidak boleh dibangun sebagai aturan tetap sebelum disetujui pemilik.
 
@@ -84,9 +84,9 @@ Buka halaman ──► Layar awal: sapaan + kotak tulis (D-003)
 - Batas pesan per menit per IP, panjang pesan maksimal, batas pesan per sesi. Angka diatur di admin; angka bawaan BELUM DIPUTUSKAN.
 - Bentuk pesan saat batas tercapai: BELUM DIPUTUSKAN.
 
-## 5. Halaman admin (DISEPAKATI, D-012–D-014)
+## 5. Halaman admin (DISEPAKATI, D-013, D-014, D-025)
 
-Masuk dengan satu username/kata sandi dari `.env`. Menu:
+Masuk dengan PIN 6 angka dari `.env` (D-025). Menu:
 
 | Menu | Isi | Status |
 |---|---|---|
@@ -98,7 +98,7 @@ Masuk dengan satu username/kata sandi dari `.env`. Menu:
 
 Tidak termasuk (DITUNDA): edit teks dokumen, aktif/nonaktif per dokumen, kotak uji tanya di admin, multi-admin.
 
-Perlu diputuskan: perkiraan ukuran token dokumen ditampilkan di menu Dokumen (USULAN, berguna karena seluruh isi masuk prompt); batas ukuran file unggah (BELUM DIPUTUSKAN).
+Menu Dokumen menampilkan perkiraan token per dokumen dan totalnya (ARAH SEMENTARA). Batas unggah 2 MB per berkas (D-033). Dashboard juga menampilkan sisa saldo copilotku dari `GET /v1/kredit` (D-038, ARAH SEMENTARA); rentang grafik: hari ini, 14 hari, 30 hari.
 
 ## 6. Data (ARAH SEMENTARA, belum dikunci ke skema)
 
@@ -123,23 +123,37 @@ Lama penyimpanan data pengunjung dan transkrip: BELUM DIPUTUSKAN.
 
 ## 8. Risiko
 
-- **Penyedia AI pihak ketiga** (D-017): domain base URL bukan milik penyedia model; ketersediaan, kebijakan kredit, dan ketentuan layanan bisa berubah. Base URL dan key di `.env` agar mudah dipindah.
+- **Penyedia AI pihak ketiga** (D-017): domain base URL bukan milik penyedia model (ejaan "platfrom", didaftarkan Agustus 2026, di VPS sewaan); belum ada ulasan pengguna independen; kebijakan privasinya tidak menyebut pencatatan isi prompt, padahal dokumen akad ikut terkirim. Ketersediaan, kredit, dan ketentuan layanan bisa berubah. Base URL dan key di `.env` agar mudah dipindah.
 - **Biaya token** (D-018): setiap pertanyaan membawa seluruh dokumen. Wajar untuk dokumen < 10 halaman; tidak untuk materi besar.
 - **Penentuan "di luar dokumen"** dilakukan AI sendiri, jadi bisa keliru (pertanyaan relevan dianggap di luar, atau sebaliknya). Perlu diuji dengan dokumen akad.
 - **Dokumen pribadi di repo publik**: dicegah lewat `.gitignore` (`data/`) dan aturan di `CLAUDE.md`.
 
 ## 9. Pertanyaan terbuka
 
+Q1–Q8 dari putaran pertama sudah terjawab:
+
+| # | Jawaban | Rujukan |
+|---|---|---|
+| Q1 | Model bawaan `GPT-6.2 Astra`. ID model di copilotku berupa nama tampilan (boleh mengandung spasi), diambil dari `GET /v1/models` (46 model saat dicek) | D-021, D-037 |
+| Q2 | Streaming SSE di `/v1/chat/completions` berjalan (`delta.content`; `delta.reasoning` diabaikan); `usage` dikirim di potongan terakhir bila `stream_options.include_usage`. Prompt caching tidak terdokumentasi, tidak dipakai | riset, D-017 |
+| Q3 | U-01–U-05 disetujui | D-024, D-026–D-029 |
+| Q4–Q7 | Angka pembatas, validasi profiling, simpan 180 hari, unggah 2 MB | D-030–D-033 |
+| Q8 | `chat.namla.id`, port 3500, pm2 + Caddy | D-035 |
+
+Catatan teknis copilotku (hasil uji langsung dan riset, 2026-12-11):
+
+- `GPT-6.2 Astra` adalah model penalaran: perlu `reasoning_effort: "low"` dan `max_tokens` cukup besar (dipakai 2.000) agar teks jawaban tidak kosong. Jawaban kosong diperlakukan sebagai galat, bukan "di luar dokumen".
+- Galat: 402 = saldo habis (pengunjung melihat "layanan sedang tidak tersedia"), 404 = model tidak dikenal, 429 = terlalu banyak permintaan.
+- Tidak ada endpoint embeddings (alasan D-018).
+- Saldo: `GET /v1/kredit` (sisa, terpakai, batas dalam USD, kurs rupiah). Respons juga memuat nama dan email pemilik akun; server hanya meneruskan angka.
+
+Masih terbuka:
+
 | # | Pertanyaan | Mengapa penting |
 |---|---|---|
-| Q1 | Model bawaan dan ID model persis di API copilotku | Tanpa ID yang benar API menolak; memengaruhi biaya |
-| Q2 | Apakah copilotku mendukung streaming dan prompt caching | Streaming = pengalaman chat; caching = hemat token karena dokumen sama tiap pertanyaan |
-| Q3 | U-01 sampai U-05 disetujui? | Menentukan perilaku inti bot dan tampilan |
-| Q4 | Angka bawaan pembatas (per menit per IP, panjang pesan, per sesi) | D-015 |
-| Q5 | Validasi isian profiling | Kualitas data pengunjung |
-| Q6 | Lama penyimpanan data pengunjung | Data pribadi |
-| Q7 | Batas ukuran file unggah | Mencegah dokumen terlalu besar masuk prompt |
-| Q8 | Cara deploy dan subdomain | D-022 |
+| Q9 | Pasal 5 syarat layanan copilotku membatasi pemakaian untuk "pengembangan perangkat lunak yang sah"; apakah chatbot untuk pengunjung publik termasuk? | Risiko akun diblokir; sebaiknya ditanyakan tertulis ke penyedia |
+| Q10 | "Mode Hemat" copilotku mungkin memotong konteks; apakah aktif di akun ini? | Seluruh dokumen dikirim tiap pertanyaan (D-018) |
+| Q11 | Jenis dan ukuran "materi" untuk tahap berikutnya | Menentukan perlu tidaknya pencarian potongan (D-018) |
 
 ## 10. Di luar ruang lingkup demo (DITUNDA)
 
