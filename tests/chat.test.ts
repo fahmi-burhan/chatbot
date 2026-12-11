@@ -168,3 +168,16 @@ describe('galat AI', () => {
     expect(JSON.stringify(ai.calls[0].messages)).not.toContain('Rina');
   });
 });
+
+describe('header SSE', () => {
+  it('memakai no-transform agar proxy tidak mengompres aliran', async () => {
+    const { app } = setup(() => 'Halo');
+    const res = await app.request('/api/chat/messages', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ text: 'halo' }),
+    });
+    expect(res.headers.get('Cache-Control')).toContain('no-transform');
+    await res.text();
+  });
+});

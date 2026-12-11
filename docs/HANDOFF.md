@@ -4,20 +4,26 @@ Posisi proyek untuk sesi berikutnya (dimuat otomatis lewat `CLAUDE.md`). Perbaru
 
 ## Posisi (2026-12-11)
 
-- Discovery putaran pertama selesai; keputusan D-001–D-022 di `docs/DECISIONS.md`.
-- Repo GitHub publik `fahmi-burhan/chatbot` dibuat dan dipasang sebagai remote `origin` (D-019).
-- Berkas dasar: `CLAUDE.md`, `README.md`, `.gitignore` (mengabaikan `data/`, `.env`, database), `.editorconfig`, `.gitattributes` (LF), `.nvmrc` (24), `.env.example`.
-- `docs/PRD.md` v0.1 ditulis.
-- `docs/mockup/index.html`: mockup HTML statis interaktif. Isinya chat pengunjung (awal, profiling, percakapan, terkunci; simulasi kata kunci), masuk admin, dan admin (Dashboard, Dokumen, Pengunjung + transkrip, Tak terjawab, Pengaturan dengan galat per isian). Ada dua palet usulan dari ui-ux-pro-max (A: Ungu AI, B: Navy + emas) dan tema terang/gelap. Font Inter. Nama bot "Asisten" hanya placeholder.
-- Diperiksa di browser bawaan: alur profiling → jawaban pertanyaan awal → 3x di luar dokumen → terkunci; galat masuk dan galat Pengaturan (fokus ke isian galat pertama, galat hilang saat diketik); laci transkrip; dashboard tema gelap. Lebar yang dicek: ±530–790 px dan 1366 px (dashboard admin dan percakapan). Lebar HP 375 px belum dicek.
-- Belum ada kode aplikasi.
+- Versi demo selesai dan berjalan di https://chat.namla.id (port 3500, pm2 + Caddy, D-035). Detail host di `CLAUDE.local.md` (tidak di-commit).
+- Keputusan D-001–D-038 di `docs/DECISIONS.md`; PRD v0.2.
+- Server (`server/`): profiling teks tetap, pertanyaan awal ditahan lalu dijawab, penanda `[[DILUAR]]`, kunci setelah 3x berturut-turut, pembatas (per IP, panjang, per sesi), hapus otomatis 180 hari, PIN admin dengan kunci 15 menit, saldo copilotku, streaming SSE.
+- Client (`client/`): halaman chat pengunjung (tema terang/gelap, lanjut sesi dari localStorage, "Mulai baru"), admin: Dashboard (ubin + grafik + saldo), Dokumen, Pengunjung (+ transkrip, CSV), Tak terjawab, Pengaturan.
+- Uji otomatis: 26 test Vitest (AI tiruan) dan type-check lulus.
+- Diuji di browser bawaan (lokal, AI sungguhan GPT-6.2 Astra, dokumen akad rekaan): profiling → jawaban pertanyaan awal, basa-basi tidak dihitung, "tidak tahu", hitungan kembali nol setelah pertanyaan relevan, terkunci pada pertanyaan ketiga dan tetap terkunci setelah muat ulang; masuk admin (PIN salah/benar), unggah dokumen, transkrip (Esc mengembalikan fokus), Pengaturan (galat wajib isi dan galat server, fokus ke isian galat, galat hilang saat diketik, tema terang dan gelap, Tab ke tombol); lebar HP 375 px untuk chat dan admin.
+- Diuji di produksi: HTTPS, `/api/health`, header keamanan, alur profiling lewat SSE (tanpa dokumen, tanpa panggilan AI).
 
 ## Menunggu pemilik
 
-1. Persetujuan PRD v0.1 dan usulan U-01–U-05 (`docs/DECISIONS.md`).
-2. Pilih palet A atau B (atau arahan lain) dan nama bot.
-3. Pertanyaan terbuka PRD §9: model bawaan + ID model, streaming/prompt caching copilotku, angka pembatas, validasi profiling, lama simpan data, batas ukuran unggah, cara deploy.
+1. Unggah dokumen akad di https://chat.namla.id/admin/dokumen (PIN dari `.env`), lalu coba beberapa pertanyaan.
+2. Q9–Q11 di PRD §9: izin pemakaian publik menurut syarat layanan copilotku (sebaiknya ditanyakan tertulis), Mode Hemat, jenis "materi" berikutnya.
+3. D-038 (saldo di dashboard) masih ARAH SEMENTARA.
 
-## Langkah berikutnya (setelah disetujui)
+## Belum diuji
 
-Rencana build bertahap (DESIGN/rencana fase belum ditulis): fondasi Hono + Vue + SQLite → chat + profiling + aturan kunci → admin dokumen → admin pengunjung/tak terjawab/dashboard → pengaturan + pembatas → deploy VPS.
+- Jawaban AI sungguhan di produksi (menunggu dokumen asli).
+- Perilaku saat saldo copilotku habis (402) hanya diuji dengan AI tiruan.
+- Lockout PIN 15 menit hanya diuji lewat test otomatis.
+
+## Langkah berikutnya
+
+Perbaikan sesuai masukan pemilik setelah mencoba demo. Deploy ulang: commit + push, lalu `ssh advan@vps '~/bin/deploy-app chatbot'`.

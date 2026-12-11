@@ -78,7 +78,7 @@ export function createApp({ db, ai, config, serveClient = false }: AppDeps) {
       return fail(c, 429, 'RATE_LIMITED', 'Terlalu banyak pesan. Tunggu sebentar lalu coba lagi.');
     }
 
-    return streamSSE(c, async (stream) => {
+    const res = streamSSE(c, async (stream) => {
       const emit = (e: ChatEvent) => {
         void stream.writeSSE({ event: e.type, data: JSON.stringify(e) });
       };
@@ -90,6 +90,9 @@ export function createApp({ db, ai, config, serveClient = false }: AppDeps) {
       }
       await stream.writeSSE({ event: 'done', data: '{}' });
     });
+    // no-transform: reverse proxy (Caddy encode) tidak mengompres SSE, agar teks mengalir tanpa ditahan.
+    res.headers.set('Cache-Control', 'no-cache, no-transform');
+    return res;
   });
 
   // ---------- admin ----------
