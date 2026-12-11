@@ -1,0 +1,38 @@
+node_modules
+
+# Environment (hanya .env.example yang masuk repo)
+.env
+.env.local
+.env.production
+.env.*.local
+
+# Data lokal: database SQLite dan dokumen RAG yang diunggah (repo ini publik)
+data/
+*.sqlite
+*.sqlite3
+*.db
+*-shm
+*-wal
+
+# Build
+dist/
+build/
+
+# Catatan lokal (detail host VPS dsb.)
+CLAUDE.local.md
+
+# Tes dan log
+coverage/
+logs/
+*.log
+npm-debug.log*
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode
+.idea
+
+# Kerja sementara
+.scratch/
+.playwright-mcp/

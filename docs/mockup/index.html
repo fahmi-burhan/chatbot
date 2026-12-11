@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup awal — chatbot RAG</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* ===== Token: palet A (AI ungu) & B (navy + emas), terang & gelap ===== */
+:root, [data-palette="a"][data-theme="light"] {
+  --bg:#FCFBFF; --surface:#FFFFFF; --surface-2:#F4F2FC; --fg:#1E1B4B; --muted-fg:#5B5878;
+  --border:#E4DFF7; --primary:#7C3AED; --on-primary:#FFFFFF; --primary-soft:#EDE7FD;
+  --accent:#0E7490; --danger:#DC2626; --danger-soft:#FDECEC; --ok:#15803D; --ok-soft:#E6F4EA;
+  --warn:#B45309; --warn-soft:#FDF3E3; --chart:#7C3AED; --ring:rgba(124,58,237,.22);
+  --user-bubble:#7C3AED; --on-user-bubble:#FFFFFF; --shadow:0 1px 2px rgba(30,27,75,.06),0 4px 16px rgba(30,27,75,.06);
+}
+[data-palette="a"][data-theme="dark"] {
+  --bg:#0F0D1A; --surface:#171427; --surface-2:#201C35; --fg:#EDEBFA; --muted-fg:#A6A3C4;
+  --border:#2E2950; --primary:#A78BFA; --on-primary:#1A1433; --primary-soft:#2A2350;
+  --accent:#22D3EE; --danger:#F87171; --danger-soft:#3A1C24; --ok:#4ADE80; --ok-soft:#163222;
+  --warn:#FBBF24; --warn-soft:#3A2C12; --chart:#8B5CF6; --ring:rgba(167,139,250,.30);
+  --user-bubble:#6D28D9; --on-user-bubble:#FFFFFF; --shadow:0 1px 2px rgba(0,0,0,.4),0 4px 16px rgba(0,0,0,.3);
+}
+[data-palette="b"][data-theme="light"] {
+  --bg:#F8FAFC; --surface:#FFFFFF; --surface-2:#F1F5F9; --fg:#0F172A; --muted-fg:#475569;
+  --border:#E2E8F0; --primary:#1E3A8A; --on-primary:#FFFFFF; --primary-soft:#E6ECF8;
+  --accent:#B45309; --danger:#DC2626; --danger-soft:#FDECEC; --ok:#15803D; --ok-soft:#E6F4EA;
+  --warn:#B45309; --warn-soft:#FDF3E3; --chart:#2563EB; --ring:rgba(30,58,138,.20);
+  --user-bubble:#1E3A8A; --on-user-bubble:#FFFFFF; --shadow:0 1px 2px rgba(15,23,42,.06),0 4px 16px rgba(15,23,42,.06);
+}
+[data-palette="b"][data-theme="dark"] {
+  --bg:#0B1220; --surface:#111A2E; --surface-2:#18233B; --fg:#E5EAF3; --muted-fg:#9AA8BF;
+  --border:#24324D; --primary:#8FB0F5; --on-primary:#0B1220; --primary-soft:#1C2B4A;
+  --accent:#F0B45A; --danger:#F87171; --danger-soft:#3A1C24; --ok:#4ADE80; --ok-soft:#163222;
+  --warn:#FBBF24; --warn-soft:#3A2C12; --chart:#3B82F6; --ring:rgba(143,176,245,.30);
+  --user-bubble:#1E40AF; --on-user-bubble:#FFFFFF; --shadow:0 1px 2px rgba(0,0,0,.4),0 4px 16px rgba(0,0,0,.3);
+}
+
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;font-size:15px;line-height:1.55;background:var(--bg);color:var(--fg);-webkit-font-smoothing:antialiased;transition:background .2s,color .2s}
+button,input,select,textarea{font:inherit;color:inherit}
+svg.i{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ===== Fokus: isian = tepi primary + cincin lembut; tombol/tautan hanya saat keyboard ===== */
+.field{width:100%;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:9px 12px;outline:none;transition:border-color .15s,box-shadow .15s}
+.field:focus{border-color:var(--primary);box-shadow:0 0 0 3px var(--ring)}
+.field.err{border-color:var(--danger)}
+.field.err:focus{box-shadow:0 0 0 3px color-mix(in srgb,var(--danger) 22%,transparent)}
+textarea.field{resize:vertical;min-height:84px}
+button:focus{outline:none}
+button:focus-visible,a:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--primary);outline-offset:2px;border-radius:8px}
+
+.btn{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--border);background:var(--surface);border-radius:10px;padding:8px 14px;cursor:pointer;font-weight:500;transition:background .15s,border-color .15s}
+.btn:hover{background:var(--surface-2)}
+.btn.primary{background:var(--primary);color:var(--on-primary);border-color:transparent}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.ghost{border-color:transparent;background:transparent}
+.btn.ghost:hover{background:var(--surface-2)}
+.btn.danger{color:var(--danger)}
+.btn.sm{padding:5px 10px;font-size:13px;border-radius:8px}
+.icon-btn{width:38px;height:38px;justify-content:center;padding:0}
+
+/* ===== Bilah kendali mockup (bukan bagian produk) ===== */
+.mockbar{position:sticky;top:0;z-index:50;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;padding:8px 14px;background:#111827;color:#E5E7EB;font-size:12.5px}
+.mockbar b{color:#fff;font-weight:600}
+.mockbar .grp{display:flex;gap:4px;align-items:center}
+.mockbar .lbl{opacity:.65;margin-right:4px}
+.mockbar button{background:#1F2937;border:1px solid #374151;color:#E5E7EB;border-radius:6px;padding:3px 9px;cursor:pointer;font-size:12.5px}
+.mockbar button[aria-pressed="true"]{background:#E5E7EB;color:#111827;border-color:#E5E7EB}
+.mockbar button:focus-visible{outline:2px solid #FBBF24;outline-offset:1px}
+.mockbar .note{opacity:.7;flex-basis:100%}
+
+/* ===== Halaman chat ===== */
+.chat{display:flex;flex-direction:column;height:calc(100vh - var(--mockbar-h,64px))}
+.chat-head{display:flex;align-items:center;justify-content:space-between;padding:12px 20px;border-bottom:1px solid transparent}
+.chat.started .chat-head{border-bottom-color:var(--border)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:600;font-size:16px}
+.mark{width:30px;height:30px;border-radius:9px;background:var(--primary);color:var(--on-primary);display:grid;place-items:center}
+.mark svg{width:17px;height:17px}
+.chat-body{flex:1;overflow-y:auto}
+.thread{max-width:760px;margin:0 auto;padding:24px 20px 12px;display:flex;flex-direction:column;gap:18px}
+.msg{display:flex;gap:12px;align-items:flex-start;animation:rise .22s ease-out}
+.msg .av{width:30px;height:30px;border-radius:9px;background:var(--primary-soft);color:var(--primary);display:grid;place-items:center;flex:none}
+.msg .av svg{width:16px;height:16px}
+.msg .txt{padding-top:4px;max-width:calc(100% - 42px)}
+.msg.user{justify-content:flex-end}
+.msg.user .txt{background:var(--user-bubble);color:var(--on-user-bubble);padding:9px 14px;border-radius:16px 16px 4px 16px;max-width:78%}
+.msg .meta{font-size:12px;color:var(--muted-fg);margin-top:4px}
+.chip-row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.chip{border:1px solid var(--border);background:var(--surface);border-radius:999px;padding:5px 12px;cursor:pointer;font-size:14px}
+.chip:hover{border-color:var(--primary);color:var(--primary)}
+.step{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:var(--muted-fg);background:var(--surface-2);border-radius:999px;padding:2px 10px;margin-bottom:6px}
+.step i{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--border)}
+.step i.on{background:var(--primary)}
+.notice{border:1px solid var(--border);background:var(--surface-2);border-radius:12px;padding:12px 14px}
+.notice.lock{display:flex;gap:10px;align-items:flex-start}
+.notice.lock svg{color:var(--muted-fg);margin-top:2px}
+.typing{display:inline-flex;gap:4px;padding:10px 0}
+.typing span{width:7px;height:7px;border-radius:50%;background:var(--muted-fg);opacity:.5;animation:blink 1.2s infinite}
+.typing span:nth-child(2){animation-delay:.15s}.typing span:nth-child(3){animation-delay:.3s}
+@keyframes blink{0%,80%,100%{opacity:.25}40%{opacity:.9}}
+@keyframes rise{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.msg{animation:none}.typing span{animation:none}}
+
+.composer-wrap{padding:8px 20px 18px}
+.composer{max-width:760px;margin:0 auto;background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:10px 10px 10px 16px;display:flex;align-items:flex-end;gap:8px;box-shadow:var(--shadow);transition:border-color .15s,box-shadow .15s}
+.composer:focus-within{border-color:var(--primary);box-shadow:0 0 0 3px var(--ring),var(--shadow)}
+.composer textarea{flex:1;border:0;outline:none;background:transparent;resize:none;max-height:160px;padding:6px 0;line-height:1.5}
+.composer .send{width:36px;height:36px;border-radius:10px;border:0;background:var(--primary);color:var(--on-primary);display:grid;place-items:center;cursor:pointer}
+.composer .send:disabled{opacity:.35;cursor:not-allowed}
+.composer.locked{background:var(--surface-2);box-shadow:none}
+.composer-hint{max-width:760px;margin:8px auto 0;font-size:12px;color:var(--muted-fg);text-align:center}
+
+/* Layar awal: kotak tulis di tengah */
+.chat:not(.started) .chat-body{display:flex;align-items:center;justify-content:center}
+.chat:not(.started) .thread{display:none}
+.hero{text-align:center;padding:0 20px;max-width:760px;width:100%}
+.hero h1{font-size:clamp(24px,4vw,32px);line-height:1.25;margin:0 0 8px;font-weight:700;letter-spacing:-.01em}
+.hero p{margin:0 0 28px;color:var(--muted-fg)}
+.chat.started .hero{display:none}
+.chat:not(.started) .composer-wrap.bottom{display:none}
+.hero .composer{text-align:left}
+.suggest{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:16px}
+
+/* ===== Admin ===== */
+.admin{display:grid;grid-template-columns:232px 1fr;min-height:calc(100vh - var(--mockbar-h,64px))}
+.side{border-right:1px solid var(--border);background:var(--surface);padding:16px 12px;display:flex;flex-direction:column;gap:4px}
+.side .brand{padding:4px 8px 16px}
+.nav{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:9px;border:0;background:transparent;cursor:pointer;text-align:left;color:var(--muted-fg);font-weight:500;width:100%}
+.nav:hover{background:var(--surface-2);color:var(--fg)}
+.nav[aria-current="page"]{background:var(--primary-soft);color:var(--primary)}
+.nav .count{margin-left:auto;font-size:12px;background:var(--surface-2);color:var(--muted-fg);border-radius:999px;padding:0 8px}
+.side .spacer{flex:1}
+.main{padding:24px 28px 40px;min-width:0}
+.page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-bottom:20px;flex-wrap:wrap}
+.page-head h2{margin:0;font-size:22px;letter-spacing:-.01em}
+.page-head p{margin:2px 0 0;color:var(--muted-fg);font-size:14px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:14px}
+.card-pad{padding:18px 20px}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:16px}
+.tile .k{font-size:13px;color:var(--muted-fg)}
+.tile .v{font-size:28px;font-weight:700;letter-spacing:-.02em;margin-top:2px;font-variant-numeric:tabular-nums}
+.tile .s{font-size:12.5px;color:var(--muted-fg)}
+.grid-2{display:grid;grid-template-columns:2fr 1fr;gap:14px}
+.card h3{margin:0 0 2px;font-size:15px}
+.card .sub{font-size:13px;color:var(--muted-fg);margin:0 0 14px}
+.seg{display:inline-flex;border:1px solid var(--border);border-radius:9px;overflow:hidden}
+.seg button{border:0;background:var(--surface);padding:5px 12px;font-size:13px;cursor:pointer;color:var(--muted-fg)}
+.seg button[aria-pressed="true"]{background:var(--primary-soft);color:var(--primary);font-weight:600}
+
+/* grafik batang */
+.chart{position:relative;height:200px;display:flex;align-items:flex-end;gap:2px;padding-left:28px;border-bottom:1px solid var(--border)}
+.chart .gl{position:absolute;left:28px;right:0;border-top:1px dashed var(--border);opacity:.7}
+.chart .gl span{position:absolute;left:-28px;top:-8px;font-size:11px;color:var(--muted-fg);width:22px;text-align:right}
+.chart .bar{flex:1;display:flex;align-items:flex-end;justify-content:center;height:100%;cursor:default;position:relative}
+.chart .bar i{display:block;width:min(70%,26px);background:var(--chart);border-radius:4px 4px 0 0;transition:opacity .15s}
+.chart:hover .bar i{opacity:.55}
+.chart .bar:hover i{opacity:1}
+.chart .bar .tip{position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);background:var(--fg);color:var(--bg);font-size:12px;padding:4px 8px;border-radius:6px;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .1s;z-index:2}
+.chart .bar:hover .tip,.chart .bar:focus-visible .tip{opacity:1}
+.xlabels{display:flex;gap:2px;padding-left:28px;margin-top:6px}
+.xlabels span{flex:1;text-align:center;font-size:11px;color:var(--muted-fg)}
+
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font-weight:600;font-size:12.5px;color:var(--muted-fg);padding:10px 14px;border-bottom:1px solid var(--border);white-space:nowrap}
+td{padding:11px 14px;border-bottom:1px solid var(--border);vertical-align:top}
+tr:last-child td{border-bottom:0}
+tbody tr.click{cursor:pointer}
+tbody tr.click:hover td{background:var(--surface-2)}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+.badge{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;border-radius:999px;padding:2px 9px;white-space:nowrap}
+.badge.ok{background:var(--ok-soft);color:var(--ok)}
+.badge.lock{background:var(--danger-soft);color:var(--danger)}
+.badge.prof{background:var(--warn-soft);color:var(--warn)}
+.badge.tag{background:var(--surface-2);color:var(--muted-fg);font-weight:500}
+.muted{color:var(--muted-fg)}
+.toolbar{display:flex;gap:10px;align-items:center;padding:14px;border-bottom:1px solid var(--border);flex-wrap:wrap}
+.toolbar .field{max-width:260px}
+.toolbar select.field{max-width:180px}
+.drop{border:1.5px dashed var(--border);border-radius:14px;padding:26px;text-align:center;background:var(--surface);margin-bottom:16px;cursor:pointer;transition:border-color .15s,background .15s}
+.drop:hover{border-color:var(--primary);background:var(--primary-soft)}
+.drop .big{font-weight:600;margin:8px 0 2px}
+.foot-sum{display:flex;justify-content:space-between;padding:12px 14px;border-top:1px solid var(--border);font-size:13px;color:var(--muted-fg)}
+.list-mini{display:flex;flex-direction:column}
+.list-mini div{padding:9px 0;border-bottom:1px solid var(--border);font-size:14px}
+.list-mini div:last-child{border-bottom:0}
+.list-mini small{display:block;color:var(--muted-fg);font-size:12px}
+
+/* laci samping (transkrip / pratinjau) */
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:60;display:none}
+.drawer{position:fixed;top:0;right:0;bottom:0;width:min(520px,100%);background:var(--surface);border-left:1px solid var(--border);z-index:61;display:none;flex-direction:column;box-shadow:var(--shadow)}
+.drawer.open,.scrim.open{display:flex}
+.drawer-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;padding:16px 18px;border-bottom:1px solid var(--border)}
+.drawer-head h3{margin:0;font-size:16px}
+.drawer-body{flex:1;overflow-y:auto;padding:16px 18px}
+.drawer .thread{padding:0;gap:14px}
+.doc-preview{white-space:pre-wrap;font-size:14px;line-height:1.7;background:var(--surface-2);border-radius:10px;padding:14px}
+
+/* form pengaturan */
+.form{display:grid;gap:18px;max-width:720px}
+.form section{display:grid;gap:14px}
+.form h3{font-size:15px;margin:0}
+.fg label{display:block;font-weight:500;font-size:14px;margin-bottom:6px}
+.fg .help{font-size:12.5px;color:var(--muted-fg);margin-top:5px}
+.fg .ferr{font-size:12.5px;color:var(--danger);margin-top:5px;display:flex;gap:5px;align-items:center}
+.row3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.banner{display:flex;gap:10px;align-items:flex-start;border-radius:10px;padding:10px 14px;font-size:14px}
+.banner.err{background:var(--danger-soft);color:var(--danger)}
+.banner.ok{background:var(--ok-soft);color:var(--ok)}
+.form-actions{display:flex;gap:10px;padding-top:4px}
+.prop{display:inline-block;font-size:11px;font-weight:600;letter-spacing:.02em;color:var(--accent);border:1px solid currentColor;border-radius:5px;padding:0 5px;margin-left:6px;vertical-align:1px}
+
+/* login */
+.login{min-height:calc(100vh - var(--mockbar-h,64px));display:grid;place-items:center;padding:20px}
+.login .card{width:min(380px,100%);padding:28px}
+.login h2{margin:14px 0 4px;font-size:20px}
+.login p{margin:0 0 20px;color:var(--muted-fg);font-size:14px}
+
+[hidden]{display:none!important}
+
+@media (max-width:900px){
+  .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .grid-2{grid-template-columns:1fr}
+  .admin{grid-template-columns:1fr}
+  .side{flex-direction:row;overflow-x:auto;border-right:0;border-bottom:1px solid var(--border);padding:8px;gap:4px;scrollbar-width:thin;scrollbar-color:var(--border) transparent}
+  .side .brand,.side .spacer{display:none}
+  .nav{width:auto;white-space:nowrap}
+  .main{padding:18px 16px 32px}
+  .row3{grid-template-columns:1fr}
+  .hide-sm{display:none}
+}
+</style>
+</head>
+<body data-palette="a" data-theme="light">
+
+<!-- ================= Bilah kendali mockup ================= -->
+<div class="mockbar" id="mockbar">
+  <b>Mockup awal</b>
+  <div class="grp"><span class="lbl">Layar</span>
+    <button data-screen="chat" aria-pressed="true">Chat pengunjung</button>
+    <button data-screen="login" aria-pressed="false">Admin: masuk</button>
+    <button data-screen="admin" aria-pressed="false">Admin</button>
+  </div>
+  <div class="grp" id="stateGrp"><span class="lbl">Keadaan chat</span>
+    <button data-state="awal" aria-pressed="true">Awal</button>
+    <button data-state="profiling" aria-pressed="false">Profiling</button>
+    <button data-state="percakapan" aria-pressed="false">Percakapan</button>
+    <button data-state="terkunci" aria-pressed="false">Terkunci</button>
+  </div>
+  <div class="grp"><span class="lbl">Palet</span>
+    <button data-palette="a" aria-pressed="true">A · Ungu AI</button>
+    <button data-palette="b" aria-pressed="false">B · Navy + emas</button>
+  </div>
+  <div class="grp"><span class="lbl">Tema</span>
+    <button data-theme="light" aria-pressed="true">Terang</button>
+    <button data-theme="dark" aria-pressed="false">Gelap</button>
+  </div>
+  <span class="note">Simulasi: pertanyaan yang memuat kata seperti <i>akad, pihak, pembayaran, biaya, jangka, denda, kewajiban, pasal</i> dianggap ada di dokumen; selain itu dianggap di luar dokumen. Semua data di mockup ini rekaan.</span>
+</div>
+
+<!-- ================= Ikon (Lucide) ================= -->
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l1.9 5.6L19.5 10.5l-5.6 1.9L12 18l-1.9-5.6L4.5 10.5l5.6-1.9z"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M12 19V5M5 12l7-7 7 7"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M8 17v-5M13 17V8M18 17v-9"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h6"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></symbol>
+  <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><path d="M12.2 2h-.4a2 2 0 0 0-2 2v.2a2 2 0 0 1-1 1.7l-.4.3a2 2 0 0 1-2 0l-.2-.1a2 2 0 0 0-2.7.7l-.2.4a2 2 0 0 0 .7 2.7l.2.1a2 2 0 0 1 1 1.7v.5a2 2 0 0 1-1 1.7l-.2.1a2 2 0 0 0-.7 2.7l.2.4a2 2 0 0 0 2.7.7l.2-.1a2 2 0 0 1 2 0l.4.3a2 2 0 0 1 1 1.7v.2a2 2 0 0 0 2 2h.4a2 2 0 0 0 2-2v-.2a2 2 0 0 1 1-1.7l.4-.3a2 2 0 0 1 2 0l.2.1a2 2 0 0 0 2.7-.7l.2-.4a2 2 0 0 0-.7-2.7l-.2-.1a2 2 0 0 1-1-1.7v-.5a2 2 0 0 1 1-1.7l.2-.1a2 2 0 0 0 .7-2.7l-.2-.4a2 2 0 0 0-2.7-.7l-.2.1a2 2 0 0 1-2 0l-.4-.3a2 2 0 0 1-1-1.7V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-out" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></symbol>
+</svg>
+
+<!-- ================= Layar: chat pengunjung ================= -->
+<div id="screen-chat" class="chat">
+  <header class="chat-head">
+    <div class="brand"><span class="mark"><svg class="i"><use href="#i-spark"/></svg></span>Asisten</div>
+    <button class="btn ghost sm" id="newChat"><svg class="i"><use href="#i-plus"/></svg>Mulai baru</button>
+  </header>
+
+  <div class="chat-body" id="chatBody">
+    <div class="hero">
+      <h1 id="greet">Halo, ada yang bisa saya bantu?</h1>
+      <p>Tanyakan apa saja seputar isi dokumen akad.</p>
+      <form class="composer" data-composer>
+        <label class="sr" for="q0">Tulis pertanyaan</label>
+        <textarea id="q0" rows="1" placeholder="Tulis pertanyaan Anda…"></textarea>
+        <button class="send" type="submit" aria-label="Kirim" disabled><svg class="i"><use href="#i-up"/></svg></button>
+      </form>
+    </div>
+    <div class="thread" id="thread" aria-live="polite"></div>
+  </div>
+
+  <div class="composer-wrap bottom">
+    <form class="composer" data-composer id="mainComposer">
+      <label class="sr" for="q1">Tulis pesan</label>
+      <textarea id="q1" rows="1" placeholder="Tulis pesan…"></textarea>
+      <button class="send" type="submit" aria-label="Kirim" disabled><svg class="i"><use href="#i-up"/></svg></button>
+    </form>
+    <div class="composer-hint" id="hint">Jawaban hanya berdasarkan dokumen yang tersedia.</div>
+  </div>
+</div>
+
+<!-- ================= Layar: masuk admin ================= -->
+<div id="screen-login" class="login" hidden>
+  <form class="card" id="loginForm" novalidate>
+    <span class="mark"><svg class="i"><use href="#i-spark"/></svg></span>
+    <h2>Masuk admin</h2>
+    <p>Kelola dokumen dan pantau percakapan.</p>
+    <div class="banner err" id="loginBanner" hidden><svg class="i"><use href="#i-alert"/></svg><span>Isi username dan kata sandi.</span></div>
+    <div class="fg" style="margin:14px 0"><label for="lu">Username</label><input class="field" id="lu" autocomplete="username"></div>
+    <div class="fg" style="margin-bottom:18px"><label for="lp">Kata sandi</label><input class="field" id="lp" type="password" autocomplete="current-password"></div>
+    <button class="btn primary" style="width:100%;justify-content:center" type="submit">Masuk</button>
+    <p style="margin:14px 0 0;font-size:12.5px">Mockup: kosongkan lalu tekan Masuk untuk melihat galat; isi apa saja untuk masuk.</p>
+  </form>
+</div>
+
+<!-- ================= Layar: admin ================= -->
+<div id="screen-admin" class="admin" hidden>
+  <nav class="side" aria-label="Menu admin">
+    <div class="brand"><span class="mark"><svg class="i"><use href="#i-spark"/></svg></span>Asisten · Admin</div>
+    <button class="nav" data-page="dash" aria-current="page"><svg class="i"><use href="#i-chart"/></svg>Dashboard</button>
+    <button class="nav" data-page="docs"><svg class="i"><use href="#i-file"/></svg>Dokumen<span class="count">2</span></button>
+    <button class="nav" data-page="visitors"><svg class="i"><use href="#i-users"/></svg>Pengunjung</button>
+    <button class="nav" data-page="unanswered"><svg class="i"><use href="#i-help"/></svg>Tak terjawab<span class="count">7</span></button>
+    <button class="nav" data-page="settings"><svg class="i"><use href="#i-gear"/></svg>Pengaturan</button>
+    <div class="spacer"></div>
+    <button class="nav" data-go-login><svg class="i"><use href="#i-out"/></svg>Keluar</button>
+  </nav>
+
+  <main class="main">
+    <!-- Dashboard -->
+    <section data-pg="dash">
+      <div class="page-head">
+        <div><h2>Dashboard</h2><p>Ringkasan percakapan pengunjung.</p></div>
+        <div class="seg" role="group" aria-label="Rentang waktu"><button aria-pressed="false">Hari ini</button><button aria-pressed="true">14 hari</button><button aria-pressed="false">30 hari</button></div>
+      </div>
+      <div class="tiles">
+        <div class="card card-pad tile"><div class="k">Sesi</div><div class="v">186</div><div class="s">14 hari terakhir</div></div>
+        <div class="card card-pad tile"><div class="k">Selesai profiling</div><div class="v">142</div><div class="s">76% dari sesi</div></div>
+        <div class="card card-pad tile"><div class="k">Sesi terkunci</div><div class="v">11</div><div class="s">3× di luar dokumen</div></div>
+        <div class="card card-pad tile"><div class="k">Token terpakai</div><div class="v">2,41 jt</div><div class="s">masuk 2,28 jt · keluar 0,13 jt</div></div>
+      </div>
+      <div class="grid-2">
+        <div class="card card-pad">
+          <h3>Sesi per hari</h3>
+          <p class="sub">1–14 Desember 2026</p>
+          <div class="chart" id="chart" role="img" aria-label="Grafik batang sesi per hari selama 14 hari"></div>
+          <div class="xlabels" id="xlabels"></div>
+          <details style="margin-top:12px;font-size:13px"><summary class="muted" style="cursor:pointer">Lihat sebagai tabel</summary><table id="chartTable" style="margin-top:8px"></table></details>
+        </div>
+        <div class="card card-pad">
+          <h3>Tak terjawab terbaru</h3>
+          <p class="sub">Bahan untuk melengkapi dokumen</p>
+          <div class="list-mini">
+            <div>Apakah bisa dicicil lewat kartu kredit?<small>Rina S. · 10.42</small></div>
+            <div>Berapa harga emas hari ini?<small>Budi H. · 09.15</small></div>
+            <div>Kantor cabang ada di Surabaya?<small>Dewi A. · kemarin</small></div>
+            <div>Siapa presiden sekarang?<small>Anon T. · kemarin</small></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Dokumen -->
+    <section data-pg="docs" hidden>
+      <div class="page-head"><div><h2>Dokumen</h2><p>Semua dokumen di bawah ini dikirim utuh ke AI pada setiap pertanyaan.</p></div></div>
+      <label class="drop" tabindex="0">
+        <svg class="i" style="width:26px;height:26px;color:var(--primary)"><use href="#i-upload"/></svg>
+        <div class="big">Tarik file ke sini atau klik untuk memilih</div>
+        <div class="muted" style="font-size:13px">DOCX, TXT, atau MD</div>
+        <input type="file" accept=".docx,.txt,.md" class="sr">
+      </label>
+      <div class="card" style="overflow-x:auto">
+        <table>
+          <thead><tr><th>Nama</th><th>Jenis</th><th class="num hide-sm">Ukuran</th><th class="num">Perkiraan token<span class="prop">USULAN</span></th><th class="hide-sm">Diunggah</th><th></th></tr></thead>
+          <tbody>
+            <tr><td><b>Akad-contoh.docx</b></td><td><span class="badge tag">DOCX</span></td><td class="num hide-sm">48 KB</td><td class="num">±4.900</td><td class="hide-sm muted">10/12/2026 14.20</td>
+              <td style="white-space:nowrap"><button class="btn sm ghost" data-preview><svg class="i"><use href="#i-eye"/></svg>Pratinjau</button><button class="btn sm ghost danger" aria-label="Hapus Akad-contoh.docx"><svg class="i"><use href="#i-trash"/></svg></button></td></tr>
+            <tr><td><b>Lampiran-biaya.md</b></td><td><span class="badge tag">MD</span></td><td class="num hide-sm">6 KB</td><td class="num">±900</td><td class="hide-sm muted">10/12/2026 14.25</td>
+              <td style="white-space:nowrap"><button class="btn sm ghost" data-preview><svg class="i"><use href="#i-eye"/></svg>Pratinjau</button><button class="btn sm ghost danger" aria-label="Hapus Lampiran-biaya.md"><svg class="i"><use href="#i-trash"/></svg></button></td></tr>
+          </tbody>
+        </table>
+        <div class="foot-sum"><span>2 dokumen</span><span>Total per pertanyaan: ±5.800 token</span></div>
+      </div>
+    </section>
+
+    <!-- Pengunjung -->
+    <section data-pg="visitors" hidden>
+      <div class="page-head">
+        <div><h2>Pengunjung</h2><p>Klik baris untuk membaca transkrip.</p></div>
+        <button class="btn"><svg class="i"><use href="#i-down"/></svg>Ekspor CSV</button>
+      </div>
+      <div class="card" style="overflow-x:auto">
+        <div class="toolbar">
+          <label class="sr" for="vs">Cari pengunjung</label>
+          <input class="field" id="vs" placeholder="Cari nama, perusahaan, domisili">
+          <label class="sr" for="vf">Status</label>
+          <select class="field" id="vf"><option>Semua status</option><option>Aktif</option><option>Profiling</option><option>Terkunci</option></select>
+        </div>
+        <table>
+          <thead><tr><th>Nama</th><th>Perusahaan</th><th>Domisili</th><th class="hide-sm">Mulai</th><th class="num">Pesan</th><th>Status</th></tr></thead>
+          <tbody id="visitorRows"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Tak terjawab -->
+    <section data-pg="unanswered" hidden>
+      <div class="page-head"><div><h2>Tak terjawab</h2><p>Pertanyaan yang dijawab "tidak tahu". Gunakan untuk melengkapi dokumen.</p></div></div>
+      <div class="card" style="overflow-x:auto">
+        <table>
+          <thead><tr><th>Pertanyaan</th><th>Pengunjung</th><th class="hide-sm">Waktu</th><th></th></tr></thead>
+          <tbody>
+            <tr><td>Apakah bisa dicicil lewat kartu kredit?</td><td>Rina S.</td><td class="hide-sm muted">11/12/2026 10.42</td><td><button class="btn sm ghost" data-transcript="0">Lihat sesi</button></td></tr>
+            <tr><td>Berapa harga emas hari ini?</td><td>Budi H.</td><td class="hide-sm muted">11/12/2026 09.15</td><td><button class="btn sm ghost" data-transcript="1">Lihat sesi</button></td></tr>
+            <tr><td>Kantor cabang ada di Surabaya?</td><td>Dewi A.</td><td class="hide-sm muted">10/12/2026 16.03</td><td><button class="btn sm ghost" data-transcript="2">Lihat sesi</button></td></tr>
+            <tr><td>Siapa presiden sekarang?</td><td>Anon T.</td><td class="hide-sm muted">10/12/2026 13.48</td><td><button class="btn sm ghost" data-transcript="3">Lihat sesi</button></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Pengaturan -->
+    <section data-pg="settings" hidden>
+      <div class="page-head"><div><h2>Pengaturan</h2><p>Perubahan berlaku untuk sesi berikutnya.</p></div></div>
+      <form class="form" id="settingsForm" novalidate>
+        <div class="banner err" id="setBanner" hidden><svg class="i"><use href="#i-alert"/></svg><span>Periksa isian yang ditandai.</span></div>
+        <div class="banner ok" id="setOk" hidden><svg class="i"><use href="#i-check"/></svg><span>Pengaturan disimpan.</span></div>
+
+        <section class="card card-pad">
+          <h3>Teks bot</h3>
+          <div class="fg"><label for="s-greet">Pesan sapaan</label><input class="field" id="s-greet" value="Halo, ada yang bisa saya bantu?" data-req><div class="help">Tampil besar di layar awal.</div></div>
+          <div class="fg"><label for="s-p1">Pertanyaan profiling 1 · nama</label><input class="field" id="s-p1" value="Sebelum saya jawab, boleh kenalan dulu? Siapa nama Anda?" data-req></div>
+          <div class="fg"><label for="s-p2">Pertanyaan profiling 2 · perusahaan</label><input class="field" id="s-p2" value="" data-req><div class="help">Pengunjung boleh menjawab "Tidak ada".</div></div>
+          <div class="fg"><label for="s-p3">Pertanyaan profiling 3 · domisili</label><input class="field" id="s-p3" value="Terakhir, Anda berdomisili di kota mana?" data-req></div>
+          <div class="fg"><label for="s-close">Pesan penutup (sesi terkunci)</label><textarea class="field" id="s-close" data-req>Maaf, sepertinya pertanyaan Anda di luar cakupan yang bisa saya bantu. Sesi ini saya akhiri. Silakan mulai sesi baru bila ada pertanyaan tentang dokumen.</textarea></div>
+        </section>
+
+        <section class="card card-pad">
+          <h3>AI</h3>
+          <div class="fg"><label for="s-model">Model</label>
+            <select class="field" id="s-model"><option>Claude Haiku 5.5</option><option>Claude Sonnet 5.5</option><option>GPT-6 Luna</option></select>
+            <div class="help">Daftar dan ID model akan diambil dari copilotku (belum dipastikan).</div></div>
+          <div class="fg"><label for="s-instr">Instruksi tambahan</label><textarea class="field" id="s-instr" placeholder="Mis. jawab singkat, maksimal 3 paragraf; sebut nomor pasal bila ada."></textarea><div class="help">Ditambahkan ke instruksi sistem. Aturan "hanya dari dokumen" tetap berlaku.</div></div>
+        </section>
+
+        <section class="card card-pad">
+          <h3>Pembatas</h3>
+          <div class="row3">
+            <div class="fg"><label for="s-r1">Pesan per menit per IP</label><input class="field" id="s-r1" type="number" min="1" value="" data-req placeholder="belum diputuskan"></div>
+            <div class="fg"><label for="s-r2">Panjang pesan maks. (karakter)</label><input class="field" id="s-r2" type="number" min="1" value="" data-req placeholder="belum diputuskan"></div>
+            <div class="fg"><label for="s-r3">Pesan maks. per sesi</label><input class="field" id="s-r3" type="number" min="1" value="" data-req placeholder="belum diputuskan"></div>
+          </div>
+        </section>
+
+        <div class="form-actions"><button class="btn primary" type="submit">Simpan</button><span class="muted" style="font-size:13px;align-self:center">Mockup: tekan Simpan dengan isian kosong untuk melihat galat; galat hilang saat isian diubah.</span></div>
+      </form>
+    </section>
+  </main>
+</div>
+
+<!-- Laci -->
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="drawerTitle">
+  <div class="drawer-head"><div><h3 id="drawerTitle">-</h3><div class="muted" style="font-size:13px" id="drawerSub"></div></div><button class="btn ghost icon-btn" id="drawerClose" aria-label="Tutup"><svg class="i"><use href="#i-x"/></svg></button></div>
+  <div class="drawer-body" id="drawerBody"></div>
+</aside>
+
+<script>
+const $ = (s, r=document) => r.querySelector(s);
+const $$ = (s, r=document) => [...r.querySelectorAll(s)];
+const body = document.body;
+
+/* ---------- bilah mockup ---------- */
+function press(group, btn){ $$('button', group).forEach(b => b.setAttribute('aria-pressed', b === btn)); }
+function setMockbarH(){ document.documentElement.style.setProperty('--mockbar-h', $('#mockbar').offsetHeight + 'px'); }
+addEventListener('resize', setMockbarH); setMockbarH();
+
+$$('[data-palette]', $('#mockbar')).forEach(b => b.onclick = () => { body.dataset.palette = b.dataset.palette; press(b.parentElement, b); });
+$$('[data-theme]', $('#mockbar')).forEach(b => b.onclick = () => { body.dataset.theme = b.dataset.theme; press(b.parentElement, b); });
+function showScreen(name){
+  ['chat','login','admin'].forEach(n => $('#screen-'+n).hidden = n !== name);
+  press($('[data-screen]').parentElement, $(`[data-screen="${name}"]`));
+  $('#stateGrp').style.display = name === 'chat' ? '' : 'none';
+  setMockbarH();
+}
+$$('[data-screen]').forEach(b => b.onclick = () => showScreen(b.dataset.screen));
+$('[data-go-login]').onclick = () => showScreen('login');
+
+/* ---------- chat: simulasi ---------- */
+const PROF = [
+  'Sebelum saya jawab, boleh kenalan dulu? Siapa nama Anda?',
+  'Terima kasih, {nama}. Anda dari perusahaan apa?',
+  'Terakhir, Anda berdomisili di kota mana?'
+];
+const IN_DOC = /akad|pihak|pembayaran|bayar|biaya|jangka|waktu|denda|kewajiban|hak|pasal|batal|berakhir|angsuran|jaminan/i;
+const CLOSE = 'Maaf, sepertinya pertanyaan Anda di luar cakupan yang bisa saya bantu. Sesi ini saya akhiri. Silakan mulai sesi baru bila ada pertanyaan tentang dokumen.';
+let st;
+function reset(){ st = { stage:'awal', step:0, pending:'', profile:{}, strikes:0 }; $('#thread').innerHTML=''; $('#screen-chat').classList.remove('started'); setLocked(false); $$('[data-composer] textarea').forEach(t=>{t.value='';grow(t)}); }
+const thread = $('#thread');
+const esc = s => s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function scrollEnd(){ const b=$('#chatBody'); b.scrollTop = b.scrollHeight; }
+function addUser(t){ thread.insertAdjacentHTML('beforeend', `<div class="msg user"><div class="txt">${esc(t)}</div></div>`); scrollEnd(); }
+function addBot(html, extra=''){ thread.insertAdjacentHTML('beforeend', `<div class="msg bot"><span class="av"><svg class="i"><use href="#i-spark"/></svg></span><div class="txt">${html}${extra}</div></div>`); scrollEnd(); }
+function stepChip(n){ return `<div class="step">Perkenalan ${n}/3 ${[1,2,3].map(i=>`<i class="${i<=n?'on':''}"></i>`).join('')}</div>`; }
+function typing(ms){ return new Promise(res => { thread.insertAdjacentHTML('beforeend','<div class="msg bot" id="typing"><span class="av"><svg class="i"><use href="#i-spark"/></svg></span><div class="typing" aria-label="Asisten sedang menulis"><span></span><span></span><span></span></div></div>'); scrollEnd(); setTimeout(()=>{ $('#typing')?.remove(); res(); }, ms); }); }
+function askProfile(){
+  const n = st.step + 1;
+  const q = PROF[st.step].replace('{nama}', esc(st.profile.nama||''));
+  const chips = st.step === 1 ? `<div class="chip-row"><button class="chip" data-quick="Tidak ada">Tidak ada</button><span class="prop" style="align-self:center">USULAN U-03</span></div>` : '';
+  addBot(stepChip(n) + `<div>${q}</div>`, chips);
+  $('#hint').textContent = 'Pertanyaan Anda akan dijawab setelah perkenalan selesai.';
+}
+async function answer(q, instant){
+  if(!instant) await typing(700);
+  if (IN_DOC.test(q)) {
+    st.strikes = 0;
+    addBot(`<div>Menurut dokumen, <b>(contoh jawaban)</b> ketentuan tersebut diatur pada pasal terkait: kedua pihak sepakat atas jangka waktu dan cara pembayaran sebagaimana tertulis. Jawaban sebenarnya diambil dari isi dokumen akad.</div>`);
+  } else {
+    st.strikes++;
+    if (st.strikes >= 3) { addBot(`<div class="notice lock"><svg class="i"><use href="#i-lock"/></svg><div>${CLOSE}<div class="meta">Sesi berakhir · 3 pertanyaan berturut-turut di luar dokumen <span class="prop">USULAN U-02</span></div></div></div>`); setLocked(true); return; }
+    addBot(`<div>Maaf, saya tidak tahu. Hal itu tidak dibahas dalam dokumen yang tersedia.</div>`);
+  }
+  $('#hint').textContent = 'Jawaban hanya berdasarkan dokumen yang tersedia.';
+}
+function setLocked(on){
+  st && (st.stage = on ? 'terkunci' : st.stage);
+  const c = $('#mainComposer'); const t = $('textarea', c);
+  c.classList.toggle('locked', on); t.disabled = on; t.placeholder = on ? 'Sesi ini telah berakhir' : 'Tulis pesan…';
+  $('button', c).disabled = true;
+  $('#hint').innerHTML = on ? 'Sesi terkunci. <button class="btn sm" id="hintNew" style="margin-left:6px">Mulai sesi baru</button>' : 'Jawaban hanya berdasarkan dokumen yang tersedia.';
+  if(on) $('#hintNew').onclick = reset;
+}
+async function onSend(text){
+  text = text.trim(); if(!text || st.stage==='terkunci') return;
+  if (st.stage === 'awal') {
+    $('#screen-chat').classList.add('started'); st.stage = 'profiling'; st.pending = text;
+    addUser(text); await typing(500); askProfile(); $('#q1').focus(); return;
+  }
+  addUser(text);
+  if (st.stage === 'profiling') {
+    const key = ['nama','perusahaan','domisili'][st.step]; st.profile[key] = text; st.step++;
+    $$('.chip-row').forEach(r => r.remove());
+    if (st.step < 3) { await typing(400); askProfile(); return; }
+    st.stage = 'percakapan';
+    await typing(400);
+    addBot(`<div>Terima kasih, ${esc(st.profile.nama)}. Sekarang saya jawab pertanyaan Anda tadi:</div><div class="meta">"${esc(st.pending)}"</div>`);
+    await answer(st.pending); return;
+  }
+  await answer(text);
+}
+function grow(t){ t.style.height='auto'; t.style.height=Math.min(t.scrollHeight,160)+'px'; }
+$$('[data-composer]').forEach(f => {
+  const t = $('textarea', f), b = $('button', f);
+  t.addEventListener('input', () => { grow(t); b.disabled = !t.value.trim(); });
+  t.addEventListener('keydown', e => { if(e.key==='Enter' && !e.shiftKey){ e.preventDefault(); f.requestSubmit(); } });
+  f.addEventListener('submit', e => { e.preventDefault(); const v=t.value; t.value=''; grow(t); b.disabled=true; onSend(v); });
+});
+thread.addEventListener('click', e => { const q = e.target.closest('[data-quick]'); if(q) onSend(q.dataset.quick); });
+$('#newChat').onclick = () => { reset(); press($('#stateGrp'), $('[data-state="awal"]')); $('#q0').focus(); };
+
+/* keadaan siap pakai */
+function preset(name){
+  reset();
+  if (name === 'awal') return;
+  $('#screen-chat').classList.add('started');
+  const add = (who, t) => who==='u' ? addUser(t) : addBot(t);
+  addUser('Kalau terlambat bayar angsuran, dendanya berapa?');
+  st.pending = 'Kalau terlambat bayar angsuran, dendanya berapa?';
+  if (name === 'profiling') { st.stage='profiling'; st.step=0; askProfile(); addUser('Rina'); st.profile.nama='Rina'; st.step=1; askProfile(); return; }
+  st.profile = {nama:'Rina', perusahaan:'Tidak ada', domisili:'Bandung'};
+  addBot(stepChip(1)+'<div>'+PROF[0]+'</div>'); addUser('Rina');
+  addBot(stepChip(2)+'<div>'+PROF[1].replace('{nama}','Rina')+'</div>'); addUser('Tidak ada');
+  addBot(stepChip(3)+'<div>'+PROF[2]+'</div>'); addUser('Bandung');
+  addBot('<div>Terima kasih, Rina. Sekarang saya jawab pertanyaan Anda tadi:</div><div class="meta">"Kalau terlambat bayar angsuran, dendanya berapa?"</div>');
+  st.stage = 'percakapan';
+  answer(st.pending, true);
+  if (name === 'terkunci') {
+    ['Cuaca Bandung besok gimana?','Rekomendasi tempat makan dong','Siapa presiden sekarang?'].forEach(q => { addUser(q); answer(q, true); });
+  }
+}
+$$('[data-state]').forEach(b => b.onclick = () => { showScreen('chat'); press(b.parentElement, b); preset(b.dataset.state); });
+reset();
+
+/* ---------- login ---------- */
+$('#loginForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const u=$('#lu'), p=$('#lp');
+  if(!u.value || !p.value){ $('#loginBanner').hidden=false; [u,p].forEach(f=>f.classList.toggle('err', !f.value)); (!u.value?u:p).focus(); return; }
+  showScreen('admin');
+});
+[$('#lu'),$('#lp')].forEach(f => f.addEventListener('input', () => { f.classList.remove('err'); $('#loginBanner').hidden = true; }));
+
+/* ---------- admin nav ---------- */
+$$('.nav[data-page]').forEach(n => n.onclick = () => {
+  $$('.nav[data-page]').forEach(x => x.removeAttribute('aria-current')); n.setAttribute('aria-current','page');
+  $$('[data-pg]').forEach(s => s.hidden = s.dataset.pg !== n.dataset.page);
+});
+$$('.seg button').forEach(b => b.onclick = () => press(b.parentElement, b));
+
+/* ---------- grafik ---------- */
+const days = [9,12,8,14,11,17,6,10,15,13,19,16,21,15];
+const max = 25, chart = $('#chart');
+[0,10,20].forEach(v => chart.insertAdjacentHTML('beforeend', `<div class="gl" style="bottom:${v/max*100}%"><span>${v}</span></div>`));
+days.forEach((v,i) => chart.insertAdjacentHTML('beforeend', `<div class="bar" tabindex="0" aria-label="${i+1} Des: ${v} sesi"><i style="height:${v/max*100}%"></i><span class="tip">${i+1} Des · <b>${v}</b> sesi</span></div>`));
+$('#xlabels').innerHTML = days.map((_,i) => `<span>${(i%2===0)?i+1:''}</span>`).join('');
+$('#chartTable').innerHTML = '<tr><th>Tanggal</th><th class="num">Sesi</th></tr>' + days.map((v,i)=>`<tr><td>${i+1} Des 2026</td><td class="num">${v}</td></tr>`).join('');
+
+/* ---------- pengunjung & transkrip ---------- */
+const V = [
+  {n:'Rina S.', c:'-', d:'Bandung', t:'11/12 10.38', m:9, s:'lock', tr:[['u','Kalau terlambat bayar angsuran, dendanya berapa?'],['b','(contoh) Menurut dokumen, denda keterlambatan diatur pada pasal terkait…'],['u','Apakah bisa dicicil lewat kartu kredit?'],['b','Maaf, saya tidak tahu. Hal itu tidak dibahas dalam dokumen yang tersedia.']]},
+  {n:'Budi H.', c:'CV Maju Jaya', d:'Jakarta Selatan', t:'11/12 09.10', m:6, s:'ok', tr:[['u','Berapa harga emas hari ini?'],['b','Maaf, saya tidak tahu. Hal itu tidak dibahas dalam dokumen yang tersedia.'],['u','Jangka waktu akadnya berapa lama?'],['b','(contoh) Menurut dokumen, jangka waktu akad adalah…']]},
+  {n:'Dewi A.', c:'PT Sinar Contoh', d:'Surabaya', t:'10/12 16.01', m:4, s:'ok', tr:[['u','Kantor cabang ada di Surabaya?'],['b','Maaf, saya tidak tahu. Hal itu tidak dibahas dalam dokumen yang tersedia.']]},
+  {n:'Anon T.', c:'-', d:'Medan', t:'10/12 13.40', m:7, s:'lock', tr:[['u','Siapa presiden sekarang?'],['b','Maaf, saya tidak tahu. Hal itu tidak dibahas dalam dokumen yang tersedia.']]},
+  {n:'-', c:'-', d:'-', t:'11/12 11.02', m:2, s:'prof', tr:[['u','Apa saja kewajiban pihak kedua?'],['b','Sebelum saya jawab, boleh kenalan dulu? Siapa nama Anda?']]},
+];
+const BADGE = {ok:'<span class="badge ok">Aktif</span>', lock:'<span class="badge lock"><svg class="i" style="width:12px;height:12px"><use href="#i-lock"/></svg>Terkunci</span>', prof:'<span class="badge prof">Profiling</span>'};
+$('#visitorRows').innerHTML = V.map((v,i)=>`<tr class="click" tabindex="0" data-transcript="${i}"><td><b>${v.n}</b></td><td>${v.c}</td><td>${v.d}</td><td class="hide-sm muted">${v.t}</td><td class="num">${v.m}</td><td>${BADGE[v.s]}</td></tr>`).join('');
+
+let lastOpener = null;
+function openDrawer(title, sub, html, opener){ lastOpener = opener; $('#drawerTitle').textContent=title; $('#drawerSub').innerHTML=sub; $('#drawerBody').innerHTML=html; $('#drawer').classList.add('open'); $('#scrim').classList.add('open'); $('#drawerClose').focus(); }
+function closeDrawer(){ $('#drawer').classList.remove('open'); $('#scrim').classList.remove('open'); lastOpener?.focus(); }
+$('#drawerClose').onclick = closeDrawer; $('#scrim').onclick = closeDrawer;
+addEventListener('keydown', e => { if(e.key==='Escape' && $('#drawer').classList.contains('open')) closeDrawer(); });
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-transcript]');
+  if (t) { const v = V[+t.dataset.transcript];
+    const msgs = v.tr.map(([w,x]) => w==='u' ? `<div class="msg user"><div class="txt">${x}</div></div>` : `<div class="msg bot"><span class="av"><svg class="i"><use href="#i-spark"/></svg></span><div class="txt">${x}</div></div>`).join('');
+    openDrawer(v.n === '-' ? 'Pengunjung (belum selesai profiling)' : v.n, `${v.c === '-' ? 'Tanpa perusahaan' : v.c} · ${v.d} · mulai ${v.t} · ${BADGE[v.s]}`, `<div class="thread">${msgs}</div>`, t); }
+  const p = e.target.closest('[data-preview]');
+  if (p) openDrawer('Akad-contoh.docx', 'Pratinjau teks hasil ekstraksi (hanya baca) · ±4.900 token',
+    `<div class="doc-preview">AKAD (CONTOH REKAAN)\n\nPasal 1 — Para Pihak\nPihak pertama … dan pihak kedua … sepakat mengikatkan diri dalam akad ini.\n\nPasal 2 — Jangka Waktu\nAkad berlaku selama … bulan sejak ditandatangani.\n\nPasal 3 — Pembayaran\nPihak kedua membayar angsuran setiap tanggal … .\n\nPasal 4 — Denda Keterlambatan\n…\n\n(Teks dokumen asli tidak dimuat di mockup.)</div>`, p);
+});
+document.addEventListener('keydown', e => { if(e.key==='Enter' && e.target.matches('tr[data-transcript]')) e.target.click(); });
+
+/* ---------- pengaturan: galat per isian, hilang saat diubah ---------- */
+const sf = $('#settingsForm');
+function clearErr(f){ f.classList.remove('err'); f.removeAttribute('aria-invalid'); f.parentElement.querySelector('.ferr')?.remove(); if(!$('.field.err', sf)) $('#setBanner').hidden = true; }
+$$('[data-req]', sf).forEach(f => f.addEventListener('input', () => { clearErr(f); $('#setOk').hidden = true; }));
+sf.addEventListener('submit', e => {
+  e.preventDefault(); $('#setOk').hidden = true;
+  const bad = $$('[data-req]', sf).filter(f => !f.value.trim());
+  $$('[data-req]', sf).forEach(clearErr);
+  bad.forEach(f => { f.classList.add('err'); f.setAttribute('aria-invalid','true'); f.insertAdjacentHTML('afterend', `<div class="ferr" role="alert"><svg class="i" style="width:14px;height:14px"><use href="#i-alert"/></svg>Wajib diisi.</div>`); });
+  if (bad.length) { $('#setBanner').hidden = false; bad[0].focus(); return; }
+  $('#setOk').hidden = false;
+});
+</script>
+</body>
+</html>
