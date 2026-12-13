@@ -15,7 +15,8 @@ Chatbot web berbasis RAG: menjawab hanya dari dokumen yang diunggah admin, mempr
 - @docs/DECISIONS.md (log keputusan beserta statusnya)
 - @docs/HANDOFF.md (posisi proyek dan hal terbuka). Baca di awal sesi, perbarui di akhir sesi.
 - `docs/PRD.md`: kebutuhan produk dan pertanyaan terbuka.
-- `docs/mockup/`: mockup HTML statis (acuan tampilan, belum final).
+- `DESIGN.md`: arah desain (token, tipografi, bentuk, tata letak, teks UI) beserta alasannya (D-039).
+- `docs/mockup/`: mockup HTML statis awal (sudah digantikan `DESIGN.md` untuk tampilan).
 
 Urutan acuan bila berbeda: (1) instruksi terbaru pemilik yang eksplisit, (2) keputusan DISEPAKATI di `docs/DECISIONS.md`, (3) kode yang ada, (4) usulan agent. Bila dua sumber berwenang bertentangan: berhenti, jelaskan, dan tanya.
 
@@ -52,6 +53,10 @@ ARAH SEMENTARA: Node 24 (`.nvmrc`, TypeScript dijalankan langsung lewat type str
 Struktur: `server/` (Hono; `app.ts` rute, `chat.ts` aturan chat, `admin.ts` API admin, `ai.ts` klien copilotku), `client/` (Vue; `pages/`, `components/`, `styles.css`), `migrations/`, `tests/`, `data/` (git-ignored), `docs/`.
 
 Perintah: `npm run dev` (port 3500), `npm test`, `npm run typecheck`, `npm run build`, `npm start`. Untuk uji di browser tanpa PIN asli: konfigurasi `chatbot-test` di `.claude/launch.json` memuat `.env.test.local` (git-ignored, PIN uji dan `data/test.db`).
+
+## Tampilan
+
+Kerja UI: baca `DESIGN.md` dulu, lalu pakai antislop sebagai filter (dial ENERGY 1 / RHYTHM 1 / MOTION 1). Audit disimpan di `anti-slop/audit-NNN-YYYY-MM-DD.md`; perbaikan hanya untuk nomor yang dipilih pemilik.
 
 ## Tampilan form
 

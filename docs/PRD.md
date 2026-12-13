@@ -118,7 +118,7 @@ Lama penyimpanan data pengunjung dan transkrip: BELUM DIPUTUSKAN.
 | Deploy | VPS pemilik; cara dan subdomain | DISEPAKATI (VPS, D-022) / BELUM DIPUTUSKAN (cara) |
 | Rahasia | API key, base URL, kredensial admin hanya di `.env` | DISEPAKATI |
 | Repo publik | Dokumen RAG dan database tidak masuk repo | DISEPAKATI (D-019) |
-| Tampilan | Responsif (HP dan laptop), tema terang dan gelap, fokus isian seragam | ARAH SEMENTARA (mengikuti preferensi umum pemilik) |
+| Tampilan | Responsif (HP dan laptop), tema terang dan gelap, fokus isian seragam; arah desain di `DESIGN.md` | ARAH SEMENTARA (mengikuti preferensi umum pemilik); `DESIGN.md` dan antislop DISEPAKATI (D-039) |
 | Privasi | Tanpa pemberitahuan untuk demo | DISEPAKATI (D-011) |
 
 ## 8. Risiko

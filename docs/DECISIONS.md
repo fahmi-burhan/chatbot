@@ -62,6 +62,14 @@ Semua entri D-001 sampai D-020 berasal dari sesi discovery pertama (2026-12-11).
 | D-037 | Model bawaan `GPT-6.2 Astra` (ID persis dari `GET /v1/models`) | DISEPAKATI | Permintaan pemilik | Haiku-5.5, Sonnet-5.5 | Model penalaran: dikirim `reasoning_effort: "low"`, `max_tokens` 2.000. Tetap bisa diganti di Pengaturan (D-021) | 2026-12-11 |
 | D-038 | Dashboard admin menampilkan sisa saldo copilotku (angka saja, tanpa nama/email akun) | ARAH SEMENTARA | Pemilik meminta cek saldo; agent menambahkannya ke dashboard agar tidak perlu dicek manual | Cek manual di situs copilotku | Satu panggilan `GET /v1/kredit` tiap dashboard dibuka | 2026-12-11 |
 
+## Putaran keempat (2026-12-13)
+
+| ID | Keputusan | Status | Alasan / konteks | Alternatif | Konsekuensi | Tanggal |
+|---|---|---|---|---|---|---|
+| D-039 | Tampilan chat dan admin dibangun ulang dengan aturan antislop; arah desain ditulis di `DESIGN.md` dengan dial ENERGY 1 / RHYTHM 1 / MOTION 1 ("tenang, seperti dokumen"). Palet, tema, dan font tetap D-029 | DISEPAKATI | Permintaan pemilik; mode "keduanya" (diterapkan saat membangun, lalu diaudit) | Hanya audit; hanya chat | Kerja UI berikutnya membaca `DESIGN.md` dulu. Audit di `anti-slop/` | 2026-12-13 |
+| D-040 | Ikon bintang di logo dan avatar bot dipertahankan sebagai pengecualian aturan ikon AI generik (antislop R-04) | DISEPAKATI | Pilihan pemilik | Ganti ikon | Dicatat di `DESIGN.md` | 2026-12-13 |
+| D-041 | Rincian bentuk hasil bangun ulang: rujukan "Pasal N" di jawaban bot bergaris bawah emas; jawaban bot tanpa gelembung; register angka di dashboard menggantikan kartu kembar; daftar tak terjawab jadi fokus dashboard; menu admin dikelompokkan "Pantau" dan "Kelola"; "Mulai baru" menjadi "Sesi baru" | USULAN | Usulan agent dalam `DESIGN.md`, sudah di-deploy agar bisa dicoba | Tampilan lama | Bisa diubah setelah pemilik mencoba | 2026-12-13 |
+
 ## Usulan
 
 Semua usulan U-01 sampai U-05 sudah disetujui (D-024, D-026–D-029).
