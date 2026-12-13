@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue';
+import Icon from '../../components/Icon.vue';
 import TranscriptDrawer from '../../components/TranscriptDrawer.vue';
 import { adminApi } from '../../admin';
 import { fmtDateTime } from '../../format';
@@ -31,12 +32,12 @@ onMounted(async () => {
   <section>
     <div class="page-head">
       <div>
-        <h2>Tak terjawab</h2>
-        <p>Pertanyaan yang dijawab "tidak tahu". Gunakan untuk melengkapi dokumen.</p>
+        <h1>Tak terjawab</h1>
+        <p>Pertanyaan yang dijawab "tidak tahu" karena tidak ada di dokumen. Bahan untuk melengkapi dokumen.</p>
       </div>
     </div>
-    <div v-if="error" class="banner err" role="alert" style="margin-bottom: 14px">{{ error }}</div>
-    <div class="card" style="overflow-x: auto">
+    <div v-if="error" class="banner err" role="alert" style="margin-bottom: 14px"><Icon name="alert" /><span>{{ error }} Muat ulang halaman untuk mencoba lagi.</span></div>
+    <div class="card table-wrap">
       <table>
         <thead><tr><th>Pertanyaan</th><th>Pengunjung</th><th class="hide-sm">Waktu</th><th></th></tr></thead>
         <tbody>
@@ -44,9 +45,10 @@ onMounted(async () => {
             <td>{{ r.content }}</td>
             <td>{{ r.name ?? '–' }}</td>
             <td class="hide-sm muted nowrap">{{ fmtDateTime(r.createdAt) }}</td>
-            <td><button class="btn sm ghost" @click="open = r.sessionId">Lihat sesi</button></td>
+            <td class="num"><button class="btn sm" type="button" @click="open = r.sessionId">Buka transkrip</button></td>
           </tr>
-          <tr v-if="!loading && !rows.length"><td colspan="4" class="empty">Belum ada pertanyaan yang tak terjawab.</td></tr>
+          <tr v-if="loading"><td colspan="4" class="empty" role="status">Memuat pertanyaan…</td></tr>
+          <tr v-else-if="!rows.length && !error"><td colspan="4" class="empty">Belum ada. Semua pertanyaan pengunjung sejauh ini terjawab dari dokumen.</td></tr>
         </tbody>
       </table>
     </div>

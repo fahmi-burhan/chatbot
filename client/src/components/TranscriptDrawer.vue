@@ -3,6 +3,7 @@ import { onMounted, ref } from 'vue';
 import Drawer from './Drawer.vue';
 import MessageList, { type Msg } from './MessageList.vue';
 import StatusBadge from './StatusBadge.vue';
+import Icon from './Icon.vue';
 import { adminApi } from '../admin';
 import { fmtDateTime } from '../format';
 
@@ -36,7 +37,9 @@ onMounted(async () => {
         {{ fmtDateTime(s.createdAt) }} · <StatusBadge :status="s.status" />
       </template>
     </template>
-    <div v-if="error" class="banner err">{{ error }}</div>
-    <div v-if="s" class="thread"><MessageList :messages="s.messages" /></div>
+    <div v-if="error" class="banner err" role="alert"><Icon name="alert" /><span>{{ error }} Tutup laci lalu buka lagi untuk mencoba ulang.</span></div>
+    <div v-else-if="!s" class="state" role="status">Memuat transkrip…</div>
+    <div v-else-if="!s.messages.length" class="state">Sesi ini belum berisi pesan.</div>
+    <div v-else class="thread"><MessageList :messages="s.messages" /></div>
   </Drawer>
 </template>

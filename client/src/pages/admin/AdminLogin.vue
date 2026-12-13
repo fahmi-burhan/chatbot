@@ -40,11 +40,11 @@ async function submit() {
 </script>
 
 <template>
-  <div class="login">
+  <main class="login">
     <form class="card" novalidate @submit.prevent="submit">
       <span class="mark"><Icon name="spark" /></span>
-      <h2>Masuk admin</h2>
-      <p>Masukkan PIN 6 angka.</p>
+      <h1>Masuk admin</h1>
+      <p>Masukkan PIN 6 angka untuk membuka halaman admin.</p>
       <div v-if="error" class="banner err" role="alert" style="margin-bottom: 14px"><Icon name="alert" /><span>{{ error }}</span></div>
       <div class="fg" style="margin-bottom: 18px">
         <label for="pin">PIN</label>
@@ -62,7 +62,7 @@ async function submit() {
           @input="onInput"
         />
       </div>
-      <button class="btn primary" style="width: 100%; justify-content: center" type="submit" :disabled="busy">Masuk</button>
+      <button class="btn primary" style="width: 100%; justify-content: center" type="submit" :disabled="busy">{{ busy ? 'Memeriksa…' : 'Masuk' }}</button>
     </form>
-  </div>
+  </main>
 </template>

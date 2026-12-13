@@ -19,6 +19,7 @@ const totalTokens = ref(0);
 const error = ref('');
 const success = ref('');
 const busy = ref(false);
+const loading = ref(true);
 const over = ref(false);
 const fileInput = ref<HTMLInputElement>();
 const preview = ref<(Doc & { content: string }) | null>(null);
@@ -28,7 +29,11 @@ async function load() {
   docs.value = d.documents;
   totalTokens.value = d.totalTokens;
 }
-onMounted(() => load().catch((e) => (error.value = e.message)));
+onMounted(() =>
+  load()
+    .catch((e) => (error.value = `${e.message} Muat ulang halaman untuk mencoba lagi.`))
+    .finally(() => (loading.value = false)),
+);
 
 async function upload(files: FileList | null | undefined) {
   const list = Array.from(files ?? []);
@@ -88,13 +93,13 @@ async function remove(d: Doc) {
   <section>
     <div class="page-head">
       <div>
-        <h2>Dokumen</h2>
-        <p>Semua dokumen di bawah ini dikirim utuh ke AI pada setiap pertanyaan.</p>
+        <h1>Dokumen</h1>
+        <p>Bot hanya menjawab dari dokumen ini. Semuanya dikirim utuh ke AI pada setiap pertanyaan.</p>
       </div>
     </div>
 
-    <label class="drop" :class="{ over }" @dragover.prevent="over = true" @dragleave="over = false" @drop.prevent="onDrop">
-      <Icon name="upload" style="width: 26px; height: 26px; color: var(--primary)" />
+    <label class="drop" :class="{ over, busy }" @dragover.prevent="over = true" @dragleave="over = false" @drop.prevent="onDrop">
+      <Icon name="upload" />
       <div class="big">{{ busy ? 'Mengunggah…' : 'Tarik berkas ke sini atau klik untuk memilih' }}</div>
       <div class="muted" style="font-size: 13px">DOCX, TXT, atau MD · maksimal 2 MB per berkas</div>
       <input ref="fileInput" type="file" accept=".docx,.txt,.md" multiple class="sr" :disabled="busy" @change="upload(($event.target as HTMLInputElement).files)" />
@@ -103,7 +108,7 @@ async function remove(d: Doc) {
     <div v-if="error" class="banner err" role="alert" style="margin-bottom: 14px"><Icon name="alert" /><span>{{ error }}</span></div>
     <div v-if="success" class="banner ok" role="status" style="margin-bottom: 14px"><Icon name="check" /><span>{{ success }}</span></div>
 
-    <div class="card" style="overflow-x: auto">
+    <div class="card table-wrap">
       <table>
         <thead>
           <tr>
@@ -122,12 +127,15 @@ async function remove(d: Doc) {
             <td class="num hide-sm">{{ fmtBytes(d.sizeBytes) }}</td>
             <td class="num">±{{ fmtNum(d.tokenEstimate) }}</td>
             <td class="hide-sm muted nowrap">{{ fmtDateTime(d.createdAt) }}</td>
-            <td class="nowrap">
-              <button class="btn sm ghost" @click="openPreview(d)"><Icon name="eye" />Pratinjau</button>
-              <button class="btn sm ghost danger" :aria-label="`Hapus ${d.name}`" @click="remove(d)"><Icon name="trash" /></button>
+            <td>
+              <div class="row-actions">
+                <button class="btn sm ghost" type="button" @click="openPreview(d)"><Icon name="eye" />Pratinjau</button>
+                <button class="btn sm ghost danger icon-btn" type="button" :aria-label="`Hapus ${d.name}`" @click="remove(d)"><Icon name="trash" /></button>
+              </div>
             </td>
           </tr>
-          <tr v-if="!docs.length"><td colspan="6" class="empty">Belum ada dokumen. Bot akan menjawab "tidak tahu" untuk semua pertanyaan.</td></tr>
+          <tr v-if="loading"><td colspan="6" class="empty" role="status">Memuat dokumen…</td></tr>
+          <tr v-else-if="!docs.length"><td colspan="6" class="empty">Belum ada dokumen, jadi bot menjawab "tidak tahu" untuk semua pertanyaan. Unggah dokumen lewat kotak di atas.</td></tr>
         </tbody>
       </table>
       <div class="foot-sum">

@@ -1,5 +1,6 @@
 <script setup lang="ts">
-// Ikon garis (pola Lucide). `spark` diisi penuh untuk tanda merek.
+// Ikon garis 1,75px berujung siku (DESIGN.md: kesan dokumen cetak). `spark` diisi penuh untuk cap merek;
+// bintang dipertahankan atas keputusan pemilik (pengecualian R-04).
 defineProps<{ name: keyof typeof PATHS }>();
 </script>
 

@@ -114,7 +114,7 @@ const numFields: { key: Key; label: string }[] = [
   <section>
     <div class="page-head">
       <div>
-        <h2>Pengaturan</h2>
+        <h1>Pengaturan</h1>
         <p>Perubahan langsung berlaku untuk pesan berikutnya.</p>
       </div>
     </div>
@@ -124,7 +124,7 @@ const numFields: { key: Key; label: string }[] = [
       <div v-if="saved" class="banner ok" role="status"><Icon name="check" /><span>Pengaturan disimpan.</span></div>
 
       <section class="card card-pad">
-        <h3>Teks bot</h3>
+        <h2>Teks bot</h2>
         <div v-for="f in textFields" :key="f.key" class="fg">
           <label :for="`s-${f.key}`">{{ f.label }}</label>
           <textarea
@@ -147,19 +147,19 @@ const numFields: { key: Key; label: string }[] = [
             :aria-describedby="errors[f.key] ? `e-${f.key}` : undefined"
             @input="touched(f.key)"
           />
-          <div v-if="errors[f.key]" :id="`e-${f.key}`" class="ferr"><Icon name="alert" style="width: 14px; height: 14px" />{{ errors[f.key] }}</div>
+          <div v-if="errors[f.key]" :id="`e-${f.key}`" class="ferr"><Icon name="alert" />{{ errors[f.key] }}</div>
           <div v-else-if="f.help" class="help">{{ f.help }}</div>
         </div>
       </section>
 
       <section class="card card-pad">
-        <h3>AI</h3>
+        <h2>AI</h2>
         <div class="fg">
           <label for="s-model">Model</label>
           <select id="s-model" v-model="form.model" class="field" :class="{ err: errors.model }" :aria-invalid="!!errors.model" @change="touched('model')">
             <option v-for="m in modelOptions" :key="m" :value="m">{{ m }}</option>
           </select>
-          <div v-if="errors.model" class="ferr"><Icon name="alert" style="width: 14px; height: 14px" />{{ errors.model }}</div>
+          <div v-if="errors.model" class="ferr"><Icon name="alert" />{{ errors.model }}</div>
           <div v-else class="help">
             {{ modelsLive ? 'Daftar diambil langsung dari copilotku.' : 'Daftar model dari copilotku tidak bisa diambil saat ini.' }}
             Bawaan: GPT-6.2 Astra.
@@ -175,13 +175,13 @@ const numFields: { key: Key; label: string }[] = [
             placeholder="Mis. jawab singkat, maksimal 3 paragraf; sebut nomor pasal bila ada."
             @input="touched('extraInstructions')"
           ></textarea>
-          <div v-if="errors.extraInstructions" class="ferr"><Icon name="alert" style="width: 14px; height: 14px" />{{ errors.extraInstructions }}</div>
+          <div v-if="errors.extraInstructions" class="ferr"><Icon name="alert" />{{ errors.extraInstructions }}</div>
           <div v-else class="help">Ditambahkan ke instruksi sistem. Aturan "hanya dari dokumen" tetap berlaku.</div>
         </div>
       </section>
 
       <section class="card card-pad">
-        <h3>Pembatas</h3>
+        <h2>Pembatas</h2>
         <div class="row3">
           <div v-for="f in numFields" :key="f.key" class="fg">
             <label :for="`s-${f.key}`">{{ f.label }}</label>
@@ -196,13 +196,14 @@ const numFields: { key: Key; label: string }[] = [
               :aria-invalid="!!errors[f.key]"
               @input="touched(f.key)"
             />
-            <div v-if="errors[f.key]" class="ferr"><Icon name="alert" style="width: 14px; height: 14px" />{{ errors[f.key] }}</div>
+            <div v-if="errors[f.key]" class="ferr"><Icon name="alert" />{{ errors[f.key] }}</div>
           </div>
         </div>
       </section>
 
-      <div class="form-actions"><button class="btn primary" type="submit" :disabled="busy">Simpan</button></div>
+      <div class="form-actions"><button class="btn primary" type="submit" :disabled="busy">{{ busy ? 'Menyimpan…' : 'Simpan pengaturan' }}</button></div>
     </form>
-    <div v-else-if="banner" class="banner err">{{ banner }}</div>
+    <div v-else-if="banner" class="banner err" role="alert"><Icon name="alert" /><span>{{ banner }} Muat ulang halaman untuk mencoba lagi.</span></div>
+    <div v-else class="state" role="status">Memuat pengaturan…</div>
   </section>
 </template>

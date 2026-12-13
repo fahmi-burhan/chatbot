@@ -14,7 +14,7 @@ async function logout() {
   router.push({ name: 'login' });
 }
 
-// Di layar sempit, sidebar menjadi laci dari kiri yang dibuka lewat tombol menu.
+// Di layar sempit, sidebar menjadi laci dari kiri yang dibuka lewat tombol "Menu" di bilah atas.
 const open = ref(false);
 const menuBtn = ref<HTMLButtonElement>();
 const side = ref<HTMLElement>();
@@ -39,30 +39,28 @@ onBeforeUnmount(() => document.removeEventListener('keydown', onKey));
 
 <template>
   <div class="admin" :class="{ 'menu-open': open }">
-    <button
-      ref="menuBtn"
-      class="btn menu-btn icon-btn"
-      aria-label="Buka menu"
-      aria-controls="admin-side"
-      :aria-expanded="open"
-      @click="openMenu"
-    >
-      <Icon name="menu" />
-    </button>
+    <header class="mob-bar">
+      <button ref="menuBtn" class="btn ghost" type="button" aria-controls="admin-side" :aria-expanded="open" @click="openMenu">
+        <Icon name="menu" />Menu
+      </button>
+      <div class="brand"><span class="mark"><Icon name="spark" /></span>Asisten <span class="brand-sub">Admin</span></div>
+    </header>
     <div class="side-backdrop" @click="closeMenu()"></div>
     <nav id="admin-side" ref="side" class="side" aria-label="Menu admin">
       <div class="brand">
-        <span class="mark"><Icon name="spark" /></span>Asisten · Admin
-        <button class="btn ghost icon-btn side-close" aria-label="Tutup menu" @click="closeMenu()"><Icon name="x" /></button>
+        <span class="mark"><Icon name="spark" /></span>Asisten <span class="brand-sub">Admin</span>
+        <button class="btn ghost icon-btn side-close" type="button" aria-label="Tutup menu" @click="closeMenu()"><Icon name="x" /></button>
       </div>
+      <div class="nav-label">Pantau</div>
       <RouterLink class="nav" :to="{ name: 'dashboard' }"><Icon name="chart" />Dashboard</RouterLink>
-      <RouterLink class="nav" :to="{ name: 'documents' }"><Icon name="file" />Dokumen</RouterLink>
-      <RouterLink class="nav" :to="{ name: 'visitors' }"><Icon name="users" />Pengunjung</RouterLink>
       <RouterLink class="nav" :to="{ name: 'unanswered' }"><Icon name="help" />Tak terjawab</RouterLink>
+      <RouterLink class="nav" :to="{ name: 'visitors' }"><Icon name="users" />Pengunjung</RouterLink>
+      <div class="nav-label">Kelola</div>
+      <RouterLink class="nav" :to="{ name: 'documents' }"><Icon name="file" />Dokumen</RouterLink>
       <RouterLink class="nav" :to="{ name: 'settings' }"><Icon name="gear" />Pengaturan</RouterLink>
       <div class="spacer"></div>
-      <button class="nav" @click="toggleTheme"><Icon :name="theme === 'dark' ? 'sun' : 'moon'" />{{ theme === 'dark' ? 'Tema terang' : 'Tema gelap' }}</button>
-      <button class="nav" @click="logout"><Icon name="out" />Keluar</button>
+      <button class="nav" type="button" @click="toggleTheme"><Icon :name="theme === 'dark' ? 'sun' : 'moon'" />{{ theme === 'dark' ? 'Tema terang' : 'Tema gelap' }}</button>
+      <button class="nav" type="button" @click="logout"><Icon name="out" />Keluar</button>
     </nav>
     <main class="main"><RouterView /></main>
   </div>

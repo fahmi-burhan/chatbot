@@ -90,6 +90,7 @@ onMounted(async () => {
       quickReplies.value = s.quickReplies;
     } catch (e) {
       if (e instanceof ApiError && e.status === 404) reset();
+      else notice.value = 'Riwayat percakapan belum bisa dimuat. Muat ulang halaman, atau mulai sesi baru.';
     }
   }
   loaded.value = true;
@@ -168,6 +169,12 @@ async function send(textArg?: string) {
   }
 }
 
+// Galat hilang begitu pengunjung mengubah isi kotak tulis.
+function onInput(el?: HTMLTextAreaElement) {
+  grow(el);
+  notice.value = '';
+}
+
 function onKey(e: KeyboardEvent) {
   if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
     e.preventDefault();
@@ -181,17 +188,18 @@ function onKey(e: KeyboardEvent) {
     <header class="chat-head">
       <div class="brand"><span class="mark"><Icon name="spark" /></span>{{ botName }}</div>
       <div class="head-actions">
-        <button class="btn ghost icon-btn" :aria-label="theme === 'dark' ? 'Tema terang' : 'Tema gelap'" @click="toggleTheme">
+        <button class="btn ghost icon-btn" type="button" :aria-label="theme === 'dark' ? 'Pakai tema terang' : 'Pakai tema gelap'" @click="toggleTheme">
           <Icon :name="theme === 'dark' ? 'sun' : 'moon'" />
         </button>
-        <button v-if="started" class="btn ghost sm" @click="reset"><Icon name="plus" />Mulai baru</button>
+        <button v-if="started" class="btn ghost sm" type="button" @click="reset"><Icon name="plus" />Sesi baru</button>
       </div>
     </header>
 
-    <div ref="body" class="chat-body">
-      <div v-if="!started && loaded" class="hero">
+    <main ref="body" class="chat-body">
+      <div v-if="!loaded" class="state" role="status">Memuat…</div>
+      <div v-else-if="!started" class="hero">
         <h1>{{ greeting }}</h1>
-        <p>Tanyakan apa saja seputar isi dokumen.</p>
+        <p>Asisten menjawab hanya dari dokumen yang disediakan pemilik.</p>
         <form class="composer" @submit.prevent="send()">
           <label class="sr" for="q0">Tulis pertanyaan</label>
           <textarea
@@ -201,24 +209,25 @@ function onKey(e: KeyboardEvent) {
             rows="1"
             placeholder="Tulis pertanyaan Anda…"
             :maxlength="maxChars + 50"
-            @input="grow(heroInput)"
+            @input="onInput(heroInput)"
             @keydown="onKey"
           ></textarea>
           <button class="send" type="submit" aria-label="Kirim" :disabled="!draft.trim() || busy"><Icon name="up" /></button>
         </form>
-        <div v-if="notice" class="composer-hint" style="color: var(--danger)" role="alert">{{ notice }}</div>
+        <div v-if="notice" class="composer-hint err" role="alert"><Icon name="alert" />{{ notice }}</div>
       </div>
 
+      <h1 v-if="started" class="sr">Percakapan dengan {{ botName }}</h1>
       <div v-if="started" class="thread" aria-live="polite">
         <MessageList :messages="messages">
           <template #before="{ message }">
             <div v-if="message.id === lastProfileQ" class="step">
-              Perkenalan {{ profileStep + 1 }}/3 <i v-for="n in 3" :key="n" :class="{ on: n <= profileStep + 1 }"></i>
+              Perkenalan {{ profileStep + 1 }} dari 3 <i v-for="n in 3" :key="n" :class="{ on: n <= profileStep + 1 }" aria-hidden="true"></i>
             </div>
           </template>
           <template #after="{ message }">
             <div v-if="message.id === lastProfileQ && quickReplies.length" class="chip-row">
-              <button v-for="q in quickReplies" :key="q" class="chip" :disabled="busy" @click="send(q)">{{ q }}</button>
+              <button v-for="q in quickReplies" :key="q" class="chip" type="button" :disabled="busy" @click="send(q)">{{ q }}</button>
             </div>
           </template>
         </MessageList>
@@ -228,14 +237,14 @@ function onKey(e: KeyboardEvent) {
         </div>
         <div v-else-if="busy" class="msg bot">
           <span class="av"><Icon name="spark" /></span>
-          <div class="typing" aria-label="Asisten sedang menulis"><span></span><span></span><span></span></div>
+          <div class="typing" role="status"><span class="dots" aria-hidden="true"><span></span><span></span><span></span></span>Menyusun jawaban</div>
         </div>
         <div v-if="notice" class="msg bot" role="alert">
-          <span class="av"><Icon name="alert" /></span>
+          <span class="av err"><Icon name="alert" /></span>
           <div class="txt"><div class="notice err">{{ notice }}</div></div>
         </div>
       </div>
-    </div>
+    </main>
 
     <div v-if="started" class="composer-wrap">
       <form class="composer" :class="{ locked }" @submit.prevent="send()">
@@ -248,13 +257,13 @@ function onKey(e: KeyboardEvent) {
           :disabled="locked"
           :placeholder="locked ? 'Sesi ini telah berakhir' : status === 'profiling' ? 'Tulis jawaban Anda…' : 'Tulis pesan…'"
           :maxlength="maxChars + 50"
-          @input="grow(mainInput)"
+          @input="onInput(mainInput)"
           @keydown="onKey"
         ></textarea>
         <button class="send" type="submit" aria-label="Kirim" :disabled="locked || !draft.trim() || busy"><Icon name="up" /></button>
       </form>
       <div class="composer-hint">
-        <template v-if="locked">Sesi terkunci. <button class="btn sm" @click="reset">Mulai sesi baru</button></template>
+        <template v-if="locked">Sesi ini sudah ditutup. <button class="btn primary sm" type="button" @click="reset">Mulai sesi baru</button></template>
         <template v-else>{{ hint }}</template>
       </div>
     </div>
