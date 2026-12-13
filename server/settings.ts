@@ -19,7 +19,7 @@ export const settingsSchema = z.object({
 export type Settings = z.infer<typeof settingsSchema>;
 
 export const DEFAULT_SETTINGS: Settings = {
-  greeting: 'Halo, ada yang bisa saya bantu?',
+  greeting: 'Apa yang ingin Anda ketahui dari dokumen?',
   profileQ1: 'Sebelum saya jawab, boleh kenalan dulu? Siapa nama Anda?',
   profileQ2: 'Terima kasih, {nama}. Anda dari perusahaan apa?',
   profileQ3: 'Terakhir, Anda berdomisili di kota mana?',

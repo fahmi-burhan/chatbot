@@ -58,6 +58,7 @@ Kontras dihitung dengan pemeriksa kontras antislop (rumus WCAG), bukan dikira. S
 **Chat pengunjung**
 - Satu kolom, lebar baca maksimal 720px. Layar awal hanya berisi sapaan, satu baris "Asisten menjawab hanya dari dokumen yang disediakan pemilik", dan kotak tulis. Baris itu berfungsi sebagai keadaan kosong: pengunjung tahu batas jawaban bot. Nama dokumen tidak ditampilkan ke pengunjung.
 - Jawaban bot berupa teks biasa tanpa gelembung, seperti kutipan dokumen. Pesan pengunjung berupa gelembung navy di kanan.
+- Sesi terkunci: pesan penutup bot muncul sekali, kotak tulis nonaktif tanpa placeholder, dan di bawahnya hanya tombol "Mulai sesi baru". Tidak ada teks yang mengulang pesan penutup.
 - Tinggi area chat mengikuti layar yang terlihat (`viewport.ts`), jadi kepala chat tetap tampil saat keyboard HP terbuka.
 
 **Admin**
@@ -78,3 +79,6 @@ Kontras dihitung dengan pemeriksa kontras antislop (rumus WCAG), bukan dikira. S
 - Bahasa Indonesia, kalimat biasa, tanpa tanda pisah panjang dan tanpa kata promosi.
 - Tombol menyebut tindakannya: "Kirim", "Mulai sesi baru", "Ekspor CSV", "Simpan pengaturan".
 - Keadaan kosong, memuat, dan galat menyebut penyebab dan langkah berikutnya.
+- Satu istilah untuk satu hal: tahap profiling disebut "Perkenalan" di chat, lencana, filter, dan CSV (nilai `profiling` hanya di kode).
+- Sapaan bawaan menyebut fungsi bot ("Apa yang ingin Anda ketahui dari dokumen?"), bukan pembuka umum. Pemilik bisa menggantinya di Pengaturan.
+- Jawaban AI disaring di server: tanda pisah panjang diganti koma (`tidyDashes` di `server/chat.ts`), dan instruksi sistem melarangnya.

@@ -42,7 +42,7 @@ async function submit() {
 <template>
   <main class="login">
     <form class="card" novalidate @submit.prevent="submit">
-      <span class="mark"><Icon name="spark" /></span>
+      <div class="brand"><span class="mark"><Icon name="spark" /></span>Asisten <span class="brand-sub">Admin</span></div>
       <h1>Masuk admin</h1>
       <p>Masukkan PIN 6 angka untuk membuka halaman admin.</p>
       <div v-if="error" class="banner err" role="alert" style="margin-bottom: 14px"><Icon name="alert" /><span>{{ error }}</span></div>

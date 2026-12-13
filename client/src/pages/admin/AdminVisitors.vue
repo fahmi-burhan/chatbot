@@ -65,7 +65,7 @@ watch(status, load);
         <select id="vf" v-model="status" class="field">
           <option value="">Semua status</option>
           <option value="active">Aktif</option>
-          <option value="profiling">Profiling</option>
+          <option value="profiling">Perkenalan</option>
           <option value="locked">Terkunci</option>
         </select>
       </div>

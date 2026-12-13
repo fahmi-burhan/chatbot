@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { addDoc, botTexts, lastState, profiledSession, send, setup } from './helpers.ts';
-import { UNKNOWN_TEXT } from '../server/chat.ts';
+import { UNKNOWN_TEXT, dashFilter, tidyDashes } from '../server/chat.ts';
 import { DEFAULT_SETTINGS, saveSettings, getSettings } from '../server/settings.ts';
 
 describe('profiling', () => {
@@ -179,5 +179,31 @@ describe('header SSE', () => {
     });
     expect(res.headers.get('Cache-Control')).toContain('no-transform');
     await res.text();
+  });
+});
+
+describe('tanda pisah panjang di jawaban AI', () => {
+  it('diganti koma, baik di stream maupun di pesan tersimpan', async () => {
+    const reply = 'Pasal 2 — Objek Akad: rumah tinggal —  bukan tanah.';
+    const { app, db } = setup(() => reply);
+    await addDoc(db);
+    const { done } = await profiledSession(app);
+    const streamed = done.events.filter((e) => e.event === 'delta').map((e) => e.data.text).join('');
+    const expected = 'Pasal 2, Objek Akad: rumah tinggal, bukan tanah.';
+    expect(streamed.trimEnd()).toBe(expected);
+    expect(botTexts(done.events).at(-1)).toBe(expected);
+    const stored = db.prepare("SELECT content FROM messages WHERE kind = 'answer'").pluck().get();
+    expect(stored).toBe(expected);
+  });
+
+  it('tidak menyentuh tanda pisah pendek', () => {
+    expect(tidyDashes('Pasal 1–3 berlaku')).toBe('Pasal 1–3 berlaku');
+  });
+
+  it('menyatukan spasi dan tanda pisah yang terpotong di batas stream', () => {
+    const out: string[] = [];
+    const f = dashFilter((t) => out.push(t));
+    for (const part of ['Pasal 2 ', ' ', '— Objek', ' Akad']) f(part);
+    expect(out.join('')).toBe('Pasal 2, Objek Akad');
   });
 });

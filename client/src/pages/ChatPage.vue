@@ -11,7 +11,7 @@ type Status = 'profiling' | 'active' | 'locked';
 const STORE = 'chat_session';
 
 const botName = ref('Asisten');
-const greeting = ref('Halo, ada yang bisa saya bantu?');
+const greeting = ref('Apa yang ingin Anda ketahui dari dokumen?');
 const maxChars = ref(1000);
 const sessionId = ref<string | null>(localStorage.getItem(STORE));
 const messages = ref<Msg[]>([]);
@@ -255,7 +255,7 @@ function onKey(e: KeyboardEvent) {
           v-model="draft"
           rows="1"
           :disabled="locked"
-          :placeholder="locked ? 'Sesi ini telah berakhir' : status === 'profiling' ? 'Tulis jawaban Anda…' : 'Tulis pesan…'"
+          :placeholder="locked ? '' : status === 'profiling' ? 'Tulis jawaban Anda…' : 'Tulis pesan…'"
           :maxlength="maxChars + 50"
           @input="onInput(mainInput)"
           @keydown="onKey"
@@ -263,7 +263,7 @@ function onKey(e: KeyboardEvent) {
         <button class="send" type="submit" aria-label="Kirim" :disabled="locked || !draft.trim() || busy"><Icon name="up" /></button>
       </form>
       <div class="composer-hint">
-        <template v-if="locked">Sesi ini sudah ditutup. <button class="btn primary sm" type="button" @click="reset">Mulai sesi baru</button></template>
+        <button v-if="locked" class="btn primary sm" type="button" @click="reset">Mulai sesi baru</button>
         <template v-else>{{ hint }}</template>
       </div>
     </div>

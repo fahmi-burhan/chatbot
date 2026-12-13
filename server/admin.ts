@@ -154,7 +154,7 @@ export function adminRoutes(deps: { db: DB; ai: AiClient; config: Config; pinGua
 
   app.get('/sessions.csv', (c) => {
     const rows = querySessions((c.req.query('q') ?? '').trim(), c.req.query('status') ?? '');
-    const label: Record<string, string> = { profiling: 'Profiling', active: 'Aktif', locked: 'Terkunci' };
+    const label: Record<string, string> = { profiling: 'Perkenalan', active: 'Aktif', locked: 'Terkunci' };
     const cell = (v: unknown) => {
       let s = v == null ? '' : String(v);
       if (/^[=+\-@]/.test(s)) s = "'" + s; // cegah formula di Excel
